@@ -2,9 +2,10 @@
 'use strict';
 
 const root = document.getElementById('app');
-const TEST = { solver: null, fast: /[?&]fast=1\b/.test(location.search) };
+const TEST = { solver: null, skip: null, fast: /[?&]fast=1\b/.test(location.search) };
 window.__test = {
   solve: () => (TEST.solver ? TEST.solver() : false),
+  skip: () => (TEST.skip ? TEST.skip() : false), // Ablauftest: Überspringen ohne vorherige Fehlversuche
   hasSolver: () => !!TEST.solver,
   setFast: v => { TEST.fast = !!v; }
 };
@@ -32,7 +33,7 @@ let leaveCurrent = null;
 function render() {
   closeSheet();
   if (leaveCurrent) { leaveCurrent(); leaveCurrent = null; }
-  TEST.solver = null;
+  TEST.solver = null; TEST.skip = null;
   const m = location.hash.match(/^#\/(k|s)\/([\w-]+)$/);
   const adm = location.hash.match(/^#\/admin(?:\/k\/([\w-]+))?$/);
   let view;
@@ -150,21 +151,27 @@ function openMerk(ch, focusIndex) {
 function stationView({ ch, st: base, index }) {
   const lvl = Store.level();
   const st = resolveStation(base, lvl);
-  const state = { errors: 0, hints: 0, hint: null, hintShown: false, roundErrors: 0, finished: false, timers: [], started: Date.now() };
+  const state = { errors: 0, hints: 0, skips: 0, skipping: false, hint: null, hintShown: false, roundErrors: 0, finished: false, timers: [], started: Date.now() };
+  // Nach mehreren Fehlversuchen in einer Aufgabe darf man sie überspringen – die App zeigt dann die Lösung
+  const SKIP_AFTER = lvl === 1 ? 3 : 4;
+  const canSkip = () => !state.finished && !state.skipping && !!TEST.solver && state.roundErrors >= SKIP_AFTER;
   const steps = h('div', { class: 'steps', 'aria-hidden': 'true' });
   const stepsLabel = h('span', { class: 'sr' });
   const stage = h('section', { class: 'stage', 'aria-labelledby': 'st-h' });
   const fbTitle = h('b'), fbText = h('div'), fbIcon = h('div', { class: 'fb-ic' });
   const fbBtn = h('button', { class: 'btn', id: 'fb-btn' });
-  const fbInner = h('div', { class: 'fb-in', role: 'status', 'aria-live': 'assertive' }, fbIcon, h('div', { class: 'fb-txt' }, fbTitle, fbText), fbBtn);
+  const fbSkip = h('button', { class: 'btn ghost', id: 'fb-skip', hidden: true }, t('skipTask'));
+  const fbInner = h('div', { class: 'fb-in', role: 'status', 'aria-live': 'assertive' }, fbIcon, h('div', { class: 'fb-txt' }, fbTitle, fbText), h('div', { class: 'fb-btns' }, fbSkip, fbBtn));
   const fb = h('div', { class: 'fb', id: 'fb' }, fbInner);
   let fbAction = null;
   fbBtn.addEventListener('click', () => { const a = fbAction; hideFb(); if (a) a(); });
-  function hideFb() { fb.classList.remove('show', 'ok', 'bad'); fbAction = null; }
-  function showFb(kind, title, text, label, action) {
-    fb.classList.remove('ok', 'bad');
+  fbSkip.addEventListener('click', () => { hideFb(); skipRound(); });
+  function hideFb() { fb.classList.remove('show', 'ok', 'bad', 'skip'); fbAction = null; fbSkip.hidden = true; }
+  function showFb(kind, title, text, label, action, offerSkip) {
+    fb.classList.remove('ok', 'bad', 'skip');
     fb.classList.add(kind, 'show');
-    fbIcon.replaceChildren(svg(kind === 'ok' ? ICONS.check : ICONS.cross));
+    fbSkip.hidden = !offerSkip;
+    fbIcon.replaceChildren(svg(kind === 'ok' ? ICONS.check : kind === 'skip' ? ICONS.arrow : ICONS.cross));
     fbTitle.textContent = title;
     if (text && text.nodeType) fbText.replaceChildren(text); else fbText.textContent = text || '';
     fbBtn.textContent = label;
@@ -172,6 +179,17 @@ function stationView({ ch, st: base, index }) {
     setTimeout(() => { if (fb.classList.contains('show')) fbBtn.focus({ preventScroll: true }); }, 60);
   }
   const praise = () => { const a = t('praise').split('|'); return a[Math.floor(Math.random() * a.length)]; };
+  /** Aufgabe überspringen: Die App löst sie (Lösung wird gezeigt), danach geht es mit der nächsten weiter. */
+  function skipRound() {
+    if (!canSkip()) return;
+    closeSheet();
+    state.skips++;
+    state.skipping = true;
+    // Sicherheitsnetz: Kommt (z. B. nach einer langen Animation) keine Rückmeldung, normal weitermachen
+    clearTimeout(state.skipTimer);
+    state.skipTimer = api.timer(() => { state.skipping = false; }, 20000);
+    try { if (!TEST.solver()) state.skipping = false; } catch (e) { console.error(e); state.skipping = false; }
+  }
 
   const api = {
     ch, st, fast: () => TEST.fast,
@@ -183,11 +201,19 @@ function stationView({ ch, st: base, index }) {
     setHint(text) { state.hint = text || null; state.hintShown = false; state.roundErrors = 0; },
     ok(text, next) {
       if (state.finished) return;
+      state.roundErrors = 0; // gelöst: Überspringen erst wieder nach neuen Fehlversuchen
+      if (state.skipping) {
+        state.skipping = false;
+        Sound.tick();
+        showFb('skip', t('skipped'), text, t('next'), next);
+        return;
+      }
       Sound.ok();
       showFb('ok', praise(), text, t('next'), next);
     },
     bad(text) {
       if (state.finished) return;
+      if (state.skipping) { state.skipping = false; return; } // darf nicht vorkommen (Lösungen sind geprüft)
       state.errors++;
       state.roundErrors++;
       Sound.bad();
@@ -198,9 +224,9 @@ function stationView({ ch, st: base, index }) {
         state.hintShown = true;
         msg = h('div', null, msg, h('div', { style: { marginTop: '6px' } }, h('b', null, '💡 '), L(state.hint)));
       }
-      showFb('bad', t('notYet'), msg, t('retry'), null);
+      showFb('bad', t('notYet'), msg, t('retry'), null, canSkip());
     },
-    miss(text) { if (state.finished) return; state.errors++; state.roundErrors++; Sound.bad(); toast(text || t('notYet')); },
+    miss(text) { if (state.finished || state.skipping) return; state.errors++; state.roundErrors++; Sound.bad(); toast(text || t('notYet')); },
     hideFb,
     solver(fn) { TEST.solver = fn; },
     timer(fn, ms) { const id = setTimeout(fn, ms); state.timers.push(id); return id; },
@@ -208,10 +234,13 @@ function stationView({ ch, st: base, index }) {
       if (state.finished) return;
       state.finished = true;
       hideFb();
+      state.skipping = false;
       const pen = state.errors + state.hints;
-      const stars = pen === 0 ? 3 : pen <= 2 ? 2 : 1;
+      // Übersprungene Aufgabe: Station zählt als geschafft, aber nur mit einem Stern
+      const stars = state.skips ? 1 : pen === 0 ? 3 : pen <= 2 ? 2 : 1;
       const record = Store.setStars(st.id, stars, lvl);
-      Store.record(st.id, state.errors, state.hints, (Date.now() - state.started) / 1000);
+      // In der Auswertung zählt Überspringen wie eine genutzte Hilfe
+      Store.record(st.id, state.errors, state.hints + state.skips, (Date.now() - state.started) / 1000);
       Sound.win();
       showResult(stars, record);
     }
@@ -225,7 +254,7 @@ function stationView({ ch, st: base, index }) {
       h('h2', null, t('stationDone')),
       h('p', null, t(stars === 3 ? 'res3' : stars === 2 ? 'res2' : 'res1')),
       h('p', { style: { marginTop: '6px', fontSize: '.9rem' } },
-        t('lv' + lvl) + ' · ' + t('resStats', { e: state.errors, h: state.hints }) + (record ? ' · ' + t('newBest') : '')),
+        t('lv' + lvl) + ' · ' + t('resStats', { e: state.errors, h: state.hints }) + (state.skips ? ' · ' + t('resSkips', { n: state.skips }) : '') + (record ? ' · ' + t('newBest') : '')),
       h('div', { class: 'btn-row' },
         h('button', { class: 'btn', onclick: () => render() }, t('again')),
         nextSt
@@ -248,6 +277,8 @@ function stationView({ ch, st: base, index }) {
       }
     }
     if (st.merk != null) box.append(h('div', { class: 'btn-row' }, h('button', { class: 'btn ghost', onclick: () => openMerk(ch, st.merk) }, svg(ICONS.book), t('openMerk'))));
+    if (canSkip()) box.append(h('div', { class: 'skip-box' }, h('p', { class: 'sub', style: { margin: '0 0 8px' } }, t('skipInfo')),
+      h('button', { class: 'btn', id: 'help-skip', onclick: () => { hideFb(); skipRound(); } }, svg(ICONS.arrow), t('skipTask'))));
     openSheet(t('help'), box, { color: ch.color });
   }
 
@@ -262,6 +293,7 @@ function stationView({ ch, st: base, index }) {
       h('button', { class: 'btn help-btn', onclick: openHelp, 'aria-label': t('help') }, svg(ICONS.help), h('span', { class: 'help-lbl' }, t('help')))),
     steps, stepsLabel, stage, h('div', { class: 'stage-pad' }), fb);
 
+  TEST.skip = () => { if (!TEST.solver) return false; state.roundErrors = SKIP_AFTER; skipRound(); return true; };
   leaveCurrent = () => { state.timers.forEach(clearTimeout); state.finished = true; Speech.stop(); };
   try {
     GAMES[st.type](stage, st, api);

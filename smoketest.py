@@ -468,6 +468,51 @@ with sync_playwright() as p:
         ok(page.locator(".slot.target").count() == 0, "PC: Leuchten bleibt nach dem Loslassen")
     ok(not errs, f"Ziehen: Konsolenfehler: {errs[:5]}")
     ctx.close()
+
+    # ---------- 1.0.1: Roboter-Blöcke verschieben, Zeile/Spalte per Kopf, Überspringen ----------
+    ctx, page, errs = ctx_page(w=1024, h=1366)
+    fresh(page)
+    page.click(".mode-card[data-mode='free']"); page.click(".sheet-card .lv-btn[data-lv='2']"); page.wait_for_selector(".ch-card")
+    ok(page.evaluate("getComputedStyle(document.querySelector('.ch-card')).touchAction") == "manipulation", "Doppeltipp-Zoom nicht abgeschaltet")
+    page.goto(BASE + "?fast=1#/s/bl-maze"); page.wait_for_selector(".maze")
+    for k in range(2):
+        page.evaluate("window.__test.solve()"); page.wait_for_selector("#fb.show.ok"); page.click("#fb-btn"); page.wait_for_timeout(50)
+    pal = page.locator(".palette button")
+    pal.nth(0).click(); pal.nth(3).click(); pal.nth(1).click()          # vor · wiederhole[links]
+    s1 = page.locator(".prog > .pblk").first.bounding_box(); d1 = page.locator(".rep-body > .pblk").first.bounding_box()
+    page.mouse.move(s1["x"] + 30, s1["y"] + 15); page.mouse.down(); page.mouse.move(s1["x"] + 40, s1["y"] + 30, steps=3)
+    page.mouse.move(d1["x"] + 30, d1["y"] + d1["height"] - 3, steps=8)
+    ok(page.locator(".drop-after").count() == 1, "Roboter: Einfügestelle wird beim Ziehen nicht angezeigt")
+    page.mouse.up(); page.wait_for_timeout(100)
+    ok(page.locator(".prog > .pblk").count() == 0 and page.locator(".rep-body > .pblk").count() == 2, "Roboter: Block lässt sich nicht in die Wiederholung ziehen")
+    ok(page.locator(".drag-ghost, .drag-src").count() == 0, "Roboter: Reste vom Ziehen bleiben")
+    n0 = page.locator(".pblk").count(); page.locator(".pblk span").first.click()
+    ok(page.locator(".pblk").count() == n0, "Roboter: Antippen entfernt den Block (soll nur ✕)")
+    page.locator(".pblk .x").first.click(); ok(page.locator(".pblk").count() == n0 - 1, "Roboter: ✕ entfernt nicht")
+    page.goto(BASE + "?fast=1#/s/tab-cells"); page.wait_for_selector(".sheet")
+    for k in range(10):
+        if page.query_selector("th.hb"): break
+        page.evaluate("window.__test.solve()"); page.wait_for_selector("#fb.show.ok"); page.click("#fb-btn"); page.wait_for_timeout(50)
+    page.click("th.hb button >> text='4'"); ok(page.inner_text(".nb") == "A4:D4", "Tabelle: Zeilenkopf markiert nicht die ganze Zeile: " + page.inner_text(".nb"))
+    page.click("th.hb button >> text='B'"); ok(page.inner_text(".nb") == "B1:B7", "Tabelle: Spaltenkopf markiert nicht die ganze Spalte: " + page.inner_text(".nb"))
+    for c in "BCD": page.click(f"td button[aria-label^='{c}3']")
+    ok(page.inner_text(".nb") == "B3:D3", "Tabelle: Zelle für Zelle markieren klappt nicht: " + page.inner_text(".nb"))
+    # Überspringen erst nach 4 Fehlversuchen (Stufe 2), danach nur noch 1 Stern
+    page.goto(BASE + "?fast=1#/s/kr-caesar"); page.wait_for_selector(".stage input.field")
+    for k in range(4):
+        ok(not page.is_visible("#fb-skip"), f"Überspringen schon nach {k} Fehlern")
+        page.fill(".stage input.field", "QQQQ"); page.keyboard.press("Enter"); page.wait_for_selector("#fb.show.bad")
+        if k < 3: page.click("#fb-btn"); page.wait_for_timeout(30)
+    ok(page.is_visible("#fb-skip"), "Überspringen fehlt nach 4 Fehlversuchen")
+    page.click("#fb-skip"); page.wait_for_selector("#fb.show.skip")
+    page.click("#fb-btn"); page.wait_for_timeout(50)
+    while not page.query_selector(".result"):
+        page.evaluate("window.__test.solve()"); page.wait_for_function("document.getElementById('fb').classList.contains('show') || !!document.querySelector('.result')")
+        if page.query_selector("#fb.show"): page.click("#fb-btn"); page.wait_for_timeout(30)
+    ok(page.evaluate("Store.stars('kr-caesar', 2)") == 1, "Überspringen: Station soll 1 Stern geben")
+    garbage(page, "Überspringen")
+    ok(not errs, f"1.0.1: Konsolenfehler: {errs[:5]}")
+    ctx.close()
     browser.close()
 
 for f in fails: print("✗", f)

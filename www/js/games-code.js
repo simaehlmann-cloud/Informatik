@@ -52,27 +52,35 @@ GAMES.maze = function (host, st, api) {
     const limitLbl = h('span', { class: 'limit' });
     const runBtn = h('button', { class: 'btn pri', onclick: () => run() }, svg(ICONS.play), t('run'));
     const label = op => ({ f: t('mzFwd'), l: t('mzLeft'), r: t('mzRight') }[op]);
+    let focusNode = null; // nach dem Verschieben per Tastatur den Fokus behalten
     function drawProg() {
       const renderList = (list, cont) => {
+        cont._mzList = list;
         for (const b of list) {
+          let el;
           if (b.op === 'rep') {
             const body = h('div', { class: 'rep-body', 'data-empty': t('mzEmpty') });
-            const node = h('div', { class: 'rep' + (target === b.body ? ' target' : '') },
+            el = h('div', { class: 'rep' + (target === b.body ? ' target' : '') },
               h('div', { class: 'rep-head' },
-                h('button', { class: 'main-tag', style: { color: 'inherit', padding: '0 2px', textTransform: 'none', letterSpacing: '0', fontSize: '.9rem', fontFamily: 'var(--mono)' }, onclick: () => { target = b.body; drawProg(); }, 'aria-label': t('mzSelectRep') }, t('mzRepeat')),
+                h('button', { class: 'rep-lbl', onclick: () => { target = b.body; drawProg(); }, 'aria-label': t('mzSelectRep') }, t('mzRepeat')),
                 h('button', { class: 'cnt', 'aria-label': t('mzCount'), onclick: () => { b.n = b.n >= 9 ? 2 : b.n + 1; drawProg(); } }, String(b.n)),
                 h('span', null, '×'),
-                h('button', { class: 'x', 'aria-label': t('remove'), onclick: () => { removeNode(prog, b); if (containsList(b, target)) target = prog; drawProg(); } }, '✕')),
+                h('button', { class: 'x', 'aria-label': t('mzRepeat') + ' – ' + t('remove'), onclick: () => { removeNode(prog, b); if (containsList(b, target)) target = prog; drawProg(); } }, '✕')),
               body);
             renderList(b.body, body);
-            cont.append(node);
           } else {
-            cont.append(h('button', { class: 'blk blk-btn motion', 'aria-label': label(b.op) + ' – ' + t('remove'), onclick: () => { removeNode(prog, b); drawProg(); } }, label(b.op), h('span', { class: 'x', 'aria-hidden': 'true' }, '✕')));
+            el = h('div', { class: 'blk motion pblk', tabindex: '0', 'aria-label': label(b.op) + ' – ' + t('mzMoveKeys') },
+              h('span', null, label(b.op)),
+              h('button', { class: 'x', 'aria-label': label(b.op) + ' – ' + t('remove'), onclick: () => { removeNode(prog, b); drawProg(); } }, '✕'));
           }
+          el._mz = { node: b, list };
+          cont.append(el);
+          if (b === focusNode) setTimeout(() => el.focus({ preventScroll: true }), 0);
         }
       };
       progBox.replaceChildren(h('button', { class: 'main-tag' + (target === prog ? ' target' : ''), onclick: () => { target = prog; drawProg(); } }, t('mzMain')));
       renderList(prog, progBox);
+      focusNode = null;
       if (!prog.length) progBox.append(h('span', { class: 'sub', style: { margin: '0' } }, t('mzTapPalette')));
       const n = countBlocks(prog);
       limitLbl.textContent = lv.limit ? t('mzBlocksLimit', { n, m: lv.limit }) : t('mzBlocks', { n });
@@ -85,8 +93,84 @@ GAMES.maze = function (host, st, api) {
       if (k >= 0) { list.splice(k, 1); return true; }
       return list.some(b => b.op === 'rep' && removeNode(b.body, node));
     }
+    function moveNode(node, list, index) {
+      removeNode(prog, node);
+      list.splice(Math.max(0, Math.min(index, list.length)), 0, node);
+    }
+
+    /* Blöcke im Programm verschieben: mit dem Finger/der Maus ziehen (auch in eine Wiederholung hinein und heraus)
+       oder per Tastatur mit den Pfeiltasten hoch/runter. Entfernen nur über ✕. */
+    let drag = null, suppressClick = 0;
+    const clearMarks = () => progBox.querySelectorAll('.drop-before, .drop-after, .drop-into').forEach(x => x.classList.remove('drop-before', 'drop-after', 'drop-into'));
+    function dropAt(x, y) {
+      const cont = document.elementsFromPoint(x, y).find(el => (el === progBox || (el.classList && el.classList.contains('rep-body') && progBox.contains(el))) && !drag.el.contains(el));
+      clearMarks();
+      if (!cont) return null;
+      const kids = [...cont.children].filter(k => k._mz && k !== drag.el);
+      let idx = kids.findIndex(k => { const r = k.getBoundingClientRect(); return y < r.top + r.height / 2; });
+      if (idx < 0) idx = kids.length;
+      if (!kids.length) cont.classList.add('drop-into');
+      else if (idx < kids.length) kids[idx].classList.add('drop-before');
+      else kids[kids.length - 1].classList.add('drop-after');
+      return { list: cont._mzList, index: idx };
+    }
+    function endDrag(commit) {
+      if (!drag) return;
+      const d = drag; drag = null;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+      if (!d.active) return;
+      suppressClick = Date.now() + 60; // nur den Klick direkt nach dem Loslassen schlucken
+      d.ghost.remove();
+      d.el.classList.remove('drag-src');
+      clearMarks();
+      if (commit && d.drop) { moveNode(d.el._mz.node, d.drop.list, d.drop.index); Sound.tick(); }
+      drawProg();
+    }
+    function onMove(e) {
+      if (!drag || e.pointerId !== drag.pid) return;
+      if (!drag.active) {
+        if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 8) return;
+        drag.active = true;
+        const r = drag.el.getBoundingClientRect();
+        drag.dx = drag.sx - r.left; drag.dy = drag.sy - r.top;
+        drag.ghost = drag.el.cloneNode(true);
+        drag.ghost.classList.add('drag-ghost');
+        drag.ghost.style.width = r.width + 'px';
+        document.body.append(drag.ghost);
+        drag.el.classList.add('drag-src');
+      }
+      e.preventDefault();
+      drag.ghost.style.transform = `translate(${e.clientX - drag.dx}px, ${e.clientY - drag.dy}px)`;
+      drag.drop = dropAt(e.clientX, e.clientY);
+    }
+    const onUp = e => { if (drag && e.pointerId === drag.pid) endDrag(true); };
+    const onCancel = () => endDrag(false);
+    progBox.addEventListener('pointerdown', e => {
+      if (running || drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      const el = e.target.closest('.pblk, .rep');
+      if (!el || !progBox.contains(el) || e.target.closest('.x, .cnt')) return;
+      drag = { el, pid: e.pointerId, sx: e.clientX, sy: e.clientY, active: false, drop: null };
+      window.addEventListener('pointermove', onMove, { passive: false });
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onCancel);
+    });
+    // Nach dem Ziehen keinen Klick auslösen (sonst würde z. B. die Wiederholung ausgewählt)
+    progBox.addEventListener('click', e => { if (Date.now() < suppressClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+    progBox.addEventListener('keydown', e => {
+      const el = e.target.closest && e.target.closest('.pblk');
+      if (!el || running || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+      const { node, list } = el._mz;
+      const k = list.indexOf(node), to = k + (e.key === 'ArrowUp' ? -1 : 1);
+      e.preventDefault();
+      if (to < 0 || to >= list.length) return;
+      list.splice(k, 1); list.splice(to, 0, node);
+      focusNode = node;
+      drawProg();
+    });
     function add(op) {
-      if (running) return;
+      if (running || drag) return;
       if (op === 'rep') { const r = { op: 'rep', n: 2, body: [] }; target.push(r); target = r.body; }
       else target.push({ op });
       Sound.tick();
@@ -136,6 +220,8 @@ GAMES.maze = function (host, st, api) {
         h('div', null,
           h('div', { class: 'lbl', style: { marginTop: 0 } }, t('mzPalette')), palette,
           h('div', { class: 'lbl' }, t('yourProgram'), ' · ', limitLbl), progBox,
+          lv.limit ? h('p', { class: 'sub', style: { margin: '6px 0 0', fontSize: '.85rem' } }, t('mzCountRule')) : null,
+          h('p', { class: 'sub', style: { margin: '4px 0 0', fontSize: '.85rem' } }, t('mzDragHint')),
           h('div', { class: 'btn-row' }, runBtn,
             h('button', { class: 'btn ghost', onclick: () => { if (running) return; prog.length = 0; target = prog; resetRobot(); drawProg(); } }, svg(ICONS.undo), t('reset'))))));
     resetRobot();

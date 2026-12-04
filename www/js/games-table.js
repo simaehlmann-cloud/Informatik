@@ -20,12 +20,20 @@ function sheetWidget(rows, opts = {}) {
   const fv = h('div', { class: 'fv' }, '');
   const fbar = h('div', { class: 'fbar' }, nb, h('div', { class: 'fx' }, 'fx'), fv);
   const nCols = Math.max(...rows.map(r => r.length));
-  const tds = [];
+  const tds = [], colThs = [], rowThs = [];
+  // Mit opts.onHeader werden Zeilennummern und Spaltenbuchstaben antippbar (ganze Zeile/Spalte markieren wie im Tabellenprogramm)
+  const headCell = (kind, k, label) => {
+    const th = h('th', { scope: kind, class: opts.onHeader ? 'hb' : null }, opts.onHeader
+      ? h('button', { class: 'hdr', 'aria-label': t(kind === 'row' ? 'selectRow' : 'selectCol', { n: label }), onclick: () => opts.onHeader(kind, k) }, label)
+      : label);
+    (kind === 'row' ? rowThs : colThs)[k] = th;
+    return th;
+  };
   const table = h('table', { class: 'sheet' },
-    h('thead', null, h('tr', null, h('th', null, ''), Array.from({ length: nCols }, (_, c) => h('th', { scope: 'col' }, COLS[c])))),
+    h('thead', null, h('tr', null, h('th', null, ''), Array.from({ length: nCols }, (_, c) => headCell('col', c, COLS[c])))),
     h('tbody', null, rows.map((row, r) => {
       tds[r] = [];
-      return h('tr', null, h('th', { scope: 'row' }, String(r + 1)), Array.from({ length: nCols }, (_, c) => {
+      return h('tr', null, headCell('row', r, String(r + 1)), Array.from({ length: nCols }, (_, c) => {
         const cell = row[c];
         const td = h('td', { class: (cell && typeof cell.v === 'number' ? 'num' : '') + (r === 0 ? ' hd' : '') },
           h('button', { 'aria-label': addr(c, r) + (cell ? ': ' + cellText(cell) : ''), onclick: () => opts.onCell && opts.onCell(c, r) }, cellText(cell)));
@@ -39,11 +47,12 @@ function sheetWidget(rows, opts = {}) {
     fv.textContent = cell ? (cell.f ? L(cell.f) : cellText(cell)) : '';
   }
   function showRange(rg) { nb.textContent = rg; fv.textContent = ''; }
-  function clear() { tds.flat().forEach(td => td.classList.remove('sel', 'inrange', 'good')); }
+  function clear() { tds.flat().forEach(td => td.classList.remove('sel', 'inrange', 'good')); [...rowThs, ...colThs].forEach(th => th.classList.remove('hsel')); }
+  function markHead(kind, k) { (kind === 'row' ? rowThs : colThs)[k].classList.add('hsel'); }
   function mark(c1, r1, c2, r2, cls) {
     for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) tds[r][c].classList.add(cls);
   }
-  return { el: h('div', { class: 'sheet-wrap' }, fbar, table), show, showRange, clear, mark, td: (c, r) => tds[r][c] };
+  return { el: h('div', { class: 'sheet-wrap' }, fbar, table), show, showRange, clear, mark, markHead, td: (c, r) => tds[r][c], th: (kind, k) => (kind === 'row' ? rowThs : colThs)[k], nCols, nRows: rows.length };
 }
 
 /* ---------------- Zellen-Detektiv ---------------- */
@@ -55,19 +64,34 @@ GAMES.cells = function (host, st, api) {
     api.progress(i, rounds.length);
     const rd = rounds[i];
     api.setHint(rd.hint || st.hint);
-    let sel = null, anchor = null;
+    let sel = null, anchor = null, fromHeader = false;
     const check = h('button', { class: 'btn pri', disabled: true, onclick: doCheck }, t('check'));
-    const sheet = sheetWidget(DATA.shop, { onCell: (c, r) => {
+    const isRange = rd.mode === 'range';
+    // Bereich: 1. Tipp = Startzelle, jeder weitere Tipp zieht den Bereich von der Startzelle bis zur angetippten Zelle
+    // (so klappt auch Zelle für Zelle). Startzelle nochmal antippen oder „Neu markieren“ hebt die Auswahl auf.
+    const restart = h('button', { class: 'btn ghost', hidden: true, onclick: () => { anchor = null; sel = null; fromHeader = false; sheet.clear(); sheet.showRange('–'); upd(); } }, svg(ICONS.undo), t('newSelection'));
+    const upd = () => { check.disabled = !sel; restart.hidden = !anchor; };
+    function setRange(rg) {
+      sel = rg;
+      sheet.mark(rg.c1, rg.r1, rg.c2, rg.r2, 'inrange');
+      sheet.mark(anchor.c, anchor.r, anchor.c, anchor.r, 'sel');
+      sheet.showRange(addr(rg.c1, rg.r1) + ':' + addr(rg.c2, rg.r2));
+    }
+    const sheet = sheetWidget(DATA.shop, { onHeader: isRange ? (kind, k) => {
       sheet.clear();
-      if (rd.mode === 'range') {
-        if (!anchor || sel) { anchor = { c, r }; sel = null; sheet.mark(c, r, c, r, 'sel'); sheet.show(c, r); }
-        else {
-          const rg = { c1: Math.min(anchor.c, c), c2: Math.max(anchor.c, c), r1: Math.min(anchor.r, r), r2: Math.max(anchor.r, r) };
-          sel = rg;
-          sheet.mark(rg.c1, rg.r1, rg.c2, rg.r2, 'inrange');
-          sheet.showRange(addr(rg.c1, rg.r1) + ':' + addr(rg.c2, rg.r2));
-        }
-        check.disabled = !sel;
+      fromHeader = true;
+      if (kind === 'row') { anchor = { c: 0, r: k }; setRange({ c1: 0, c2: sheet.nCols - 1, r1: k, r2: k }); }
+      else { anchor = { c: k, r: 0 }; setRange({ c1: k, c2: k, r1: 0, r2: sheet.nRows - 1 }); }
+      sheet.markHead(kind, k);
+      Sound.tick();
+      upd();
+    } : null, onCell: (c, r) => {
+      sheet.clear();
+      if (isRange) {
+        if (!anchor || fromHeader) { anchor = { c, r }; sel = null; fromHeader = false; sheet.mark(c, r, c, r, 'sel'); sheet.show(c, r); }
+        else if (anchor.c === c && anchor.r === r) { anchor = null; sel = null; sheet.showRange('–'); }
+        else setRange({ c1: Math.min(anchor.c, c), c2: Math.max(anchor.c, c), r1: Math.min(anchor.r, r), r2: Math.max(anchor.r, r) });
+        upd();
       } else {
         sel = { c, r };
         sheet.mark(c, r, c, r, 'sel');
@@ -90,11 +114,13 @@ GAMES.cells = function (host, st, api) {
         } else api.bad(t('cellWrong', { a: addr(sel.c, sel.r) }));
       }
     }
-    fill(host, h('p', { class: 'task' }, L(rd.q)), sheet.el, h('div', { class: 'btn-row' }, check));
+    fill(host, h('p', { class: 'task' }, L(rd.q)), sheet.el,
+      isRange ? h('p', { class: 'sub', style: { margin: '0 0 4px' } }, t('rangeHelp')) : null,
+      h('div', { class: 'btn-row' }, check, isRange ? restart : null));
     api.solver(() => {
       if (rd.mode === 'range') {
         const tg = parseRange(rd.target);
-        anchor = null; sel = null;
+        anchor = null; sel = null; fromHeader = false;
         sheet.td(tg.c1, tg.r1).querySelector('button').click();
         sheet.td(tg.c2, tg.r2).querySelector('button').click();
       } else {

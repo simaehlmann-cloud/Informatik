@@ -120,15 +120,19 @@ const LEVELS = {
 
   /* ---------- Blockprogrammierung ---------- */
   'bl-maze': {
-    1: { stages: [
+    1: { how: T('Tippe Befehle an, um sie ins Programm zu setzen. Mit ✕ entfernst du einen Befehl. Blöcke im Programm kannst du festhalten und an eine andere Stelle ziehen. Mit „Start“ läuft der Roboter los.',
+      'Tap commands to add them to the program. ✕ removes a command. You can hold blocks in the program and drag them to another place. “Run” starts the robot.'), stages: [
       { map: ['S...Z'], dir: 'E', sol: ['f', 'f', 'f', 'f'], goal: T('Bring den Roboter zum Stern.', 'Get the robot to the star.'), hint: T('Zähle die Felder bis zum Stern.', 'Count the squares to the star.') },
       { map: ['S..', '##.', '##Z'], dir: 'E', sol: ['f', 'f', 'r', 'f', 'f'], goal: T('Der Weg macht eine Kurve nach rechts.', 'The path turns right.'), hint: T('Zwei Schritte, rechts drehen, zwei Schritte.', 'Two steps, turn right, two steps.') },
       { map: ['S..##', '##.##', '##..Z'], dir: 'E', sol: ['f', 'f', 'r', 'f', 'f', 'l', 'f', 'f'], goal: T('Jetzt zwei Kurven.', 'Now two turns.'), hint: T('Zwei vor, rechts, zwei vor, links, zwei vor.', 'Two forward, right, two forward, left, two forward.') }
     ] },
     3: { stages: [
-      { map: ['S.###', '#..##', '##..#', '###.Z'], dir: 'E', loops: true, limit: 6, sol: ['f', { rep: 3, body: ['r', 'f', 'l', 'f'] }], goal: T('Die Treppe mit höchstens 6 Blöcken.', 'The staircase with at most 6 blocks.') },
-      { map: ['S....', '####.', 'Z....'], dir: 'E', loops: true, limit: 8, sol: [{ rep: 4, body: ['f'] }, 'r', { rep: 2, body: ['f'] }, 'r', { rep: 4, body: ['f'] }], goal: T('Um die Mauer – höchstens 8 Blöcke.', 'Round the wall – at most 8 blocks.') },
-      { map: ['S####', '..###', '#..##', '##..#', '###.Z'], dir: 'S', loops: true, limit: 5, sol: [{ rep: 4, body: ['f', 'l', 'f', 'r'] }], goal: T('Treppe abwärts – höchstens 5 Blöcke.', 'Down the stairs – at most 5 blocks.') },
+      { map: ['S.###', '#..##', '##..#', '###.Z'], dir: 'E', loops: true, limit: 6, sol: ['f', { rep: 3, body: ['r', 'f', 'l', 'f'] }], goal: T('Die Treppe mit höchstens 6 Blöcken.', 'The staircase with at most 6 blocks.'),
+        hint: T('Erst ein Schritt vor. Dann wiederholt sich eine Stufe aus vier Befehlen.', 'One step forward first. Then one step of the stairs repeats – four commands.') },
+      { map: ['S....', '####.', 'Z....'], dir: 'E', loops: true, limit: 8, sol: [{ rep: 4, body: ['f'] }, 'r', { rep: 2, body: ['f'] }, 'r', { rep: 4, body: ['f'] }], goal: T('Um die Mauer – höchstens 8 Blöcke.', 'Round the wall – at most 8 blocks.'),
+        hint: T('Jede gerade Strecke ist eine eigene Wiederholung mit einem „vorwärts“. Dazwischen drehen.', 'Each straight part is its own repeat with one “forward”. Turn in between.') },
+      { map: ['S####', '..###', '#..##', '##..#', '###.Z'], dir: 'S', loops: true, limit: 5, sol: [{ rep: 4, body: ['f', 'l', 'f', 'r'] }], goal: T('Treppe abwärts – höchstens 5 Blöcke.', 'Down the stairs – at most 5 blocks.'),
+        hint: T('Eine einzige Wiederholung mit vier Befehlen reicht. Der Roboter schaut am Anfang nach unten.', 'A single repeat with four commands is enough. At the start the robot faces down.') },
       { map: ['S..####', '##.####', '##...##', '####.##', '####...', '######.', '######Z'], dir: 'E', loops: true, limit: 7, sol: [{ rep: 3, body: [{ rep: 2, body: ['f'] }, 'r', { rep: 2, body: ['f'] }, 'l'] }],
         goal: T('Große Stufen – höchstens 7 Blöcke. Tipp: Eine Wiederholung darf in einer Wiederholung stecken.', 'Big steps – at most 7 blocks. Tip: a repeat may sit inside a repeat.'),
         hint: T('Außen 3-mal wiederholen. Innen: 2-mal vor, rechts, 2-mal vor, links.', 'Repeat 3 times on the outside. Inside: 2 × forward, right, 2 × forward, left.') }
