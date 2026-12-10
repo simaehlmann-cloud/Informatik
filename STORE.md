@@ -12,8 +12,9 @@ In App Store Connect: App-Informationen (Name, Untertitel, Kategorie) und Versio
 | Altersfreigabe | 4+ (alle Fragen mit „Nein“) |
 | Preis | Einmalkauf, Bildungsrabatt für Schulen einschalten |
 | Copyright | 2026 Simon Mählmann |
-| Support-URL | https://simaehlmann-cloud.github.io/Informatik/ |
-| Datenschutz-URL | https://simaehlmann-cloud.github.io/Informatik/datenschutz.html (englisch: …/datenschutz-en.html) |
+| Support-URL | https://simaehlmann-cloud.github.io/rechtliches/bit-fuer-bit/ (englisch: https://simaehlmann-cloud.github.io/rechtliches/bit-fuer-bit/index-en.html) |
+| Datenschutz-URL | https://simaehlmann-cloud.github.io/rechtliches/bit-fuer-bit/datenschutz.html (englisch: https://simaehlmann-cloud.github.io/rechtliches/bit-fuer-bit/datenschutz-en.html) |
+| Marketing-URL | leer lassen oder Support-URL (nicht mehr …/Informatik/) |
 | App-Datenschutz | „Keine Daten erfasst“ |
 
 ---
@@ -91,9 +92,11 @@ Einmal kaufen, alles enthalten – keine In-App-Käufe, kein Abo.
 Schule,lernen,Hardware,Passwort,Verschlüsselung,Caesar,binär,Tabellenkalkulation,programmieren,EVA
 ```
 
-**Neuerungen** (Version 0.4 / erste Veröffentlichung)
+**Neuerungen** (Version 2.0)
 ```
-Neu in Version 2.0: 144 Lerneinheiten in zwölf Themen, darunter Algorithmen, digitale Logik und KI-Grundlagen. Neues Lern-Dashboard, Kurztraining und gezielte Wiederholung. Bestehende Übungen überarbeitet.
+Großes Update: drei neue Themen – Algorithmen, Digitale Logik und Künstliche Intelligenz. Jetzt 144 Lerneinheiten in 12 Themen.
+Neu auf der Startseite: Weiterlernen, gezielt wiederholen und ein Kurztraining mit fünf gemischten Fragen.
+Viele bestehende Übungen wurden fachlich überarbeitet, Vorlesen und Bedienung verbessert. Profile und Sterne bleiben erhalten.
 ```
 
 ---
@@ -168,9 +171,11 @@ Buy once, everything included – no in-app purchases, no subscription.
 school,learning,hardware,password,encryption,Caesar,binary,spreadsheet,coding,ICT
 ```
 
-**Neuerungen**
+**Neuerungen** (Version 2.0)
 ```
-New in 2.0: 144 learning units across twelve topics, including algorithms, digital logic and AI basics. New learning dashboard, quick practice and targeted revision. Updated existing exercises.
+Big update: three new topics – algorithms, digital logic and artificial intelligence. Now 144 learning units in 12 topics.
+New on the home screen: keep learning, targeted revision and a quick practice with five mixed questions.
+Many existing exercises revised, improved read-aloud and usability. Profiles and stars are kept.
 ```
 
 ---
@@ -185,6 +190,9 @@ In the teacher area a class can be created; its QR code is scanned by a student 
 
 The camera is used only to scan these QR codes. The app makes no network connections and stores all data locally on the device.
 The language can be switched with the flags at the top (German/English).
+
+Version 2.0 adds three new topics (algorithms, digital logic, AI basics) as offline exercises. The app contains no AI features and still makes no network connections.
+We moved the privacy policy and support page to a new web address; no other functional changes to data handling.
 ```
 
 ---
@@ -201,4 +209,4 @@ Erzeugt mit `python3 tools/store-media.py shots` bzw. `videos` (Server auf Port 
 | `previews/<de|en>/vorschau-iphone-*.mp4` | 886 × 1920, ca. 29 s | App-Vorschau iPhone 6,9" (gilt auch für 6,3") |
 | `previews/<de|en>/vorschau-ipad-*.mp4` | 1200 × 1600, ca. 29 s | App-Vorschau iPad 13" |
 
-Screenshots als JPEG (ohne Transparenz). Reihenfolge = Dateinummer (01 Start … 08 Lehrkraftbereich). Die Videos sind echte Aufnahmen aus der App (Startbildschirm der bisherigen Version (Medien vor Veröffentlichung aktualisieren), dann „Computer & Hardware“: Geräte in farbige Kisten ziehen, Info-Karte, PC bauen bis zum Ergebnis) mit einer stummen Tonspur; ein Titelbild bei Sekunde 5 schlägt App Store Connect selbst vor.
+Screenshots als JPEG (ohne Transparenz). Reihenfolge = Dateinummer (01 Start … 08 Lehrkraftbereich). Die Videos sind echte Aufnahmen aus der App (Startbildschirm mit allen zwölf Themen, dann „Computer & Hardware“: Geräte in farbige Kisten ziehen, Info-Karte, PC bauen bis zum Ergebnis) mit einer stummen Tonspur; ein Titelbild bei Sekunde 5 schlägt App Store Connect selbst vor.

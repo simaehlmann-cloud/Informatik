@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
 """Erzeugt Datenschutz, Impressum und Lizenzen (Deutsch/Englisch) in www/ und – zusammen mit
-den Support-Seiten – die öffentliche Webseite in docs/ (GitHub Pages, Ordner /docs).
+den Support-Seiten – die Webfassung in docs/rechtliches/bit-fuer-bit/.
+
+Die Webfassung wird nicht mehr aus diesem Repository veröffentlicht: Den Ordner
+docs/rechtliches/bit-fuer-bit/ von Hand in das Repository simaehlmann-cloud.github.io
+nach rechtliches/bit-fuer-bit/ kopieren. Adressen:
+  https://simaehlmann-cloud.github.io/rechtliches/bit-fuer-bit/                  (Support/Übersicht)
+  https://simaehlmann-cloud.github.io/rechtliches/bit-fuer-bit/datenschutz.html  (Datenschutz)
+Die Dateien direkt in docs/ gehören zur alten Adresse und werden nicht mehr erzeugt.
 
     python3 tools/make-legal.py
 
@@ -337,7 +344,7 @@ SUPPORT_EN = f"""
   <p><b>Is there a school licence?</b><br>The app is a one-time purchase without in-app purchases. Schools get it through the app store’s volume purchase programme at the education discount.</p>
 """
 
-DOCS = os.path.join(ROOT, "docs")
+DOCS = os.path.join(ROOT, "docs", "rechtliches", "bit-fuer-bit")
 os.makedirs(DOCS, exist_ok=True)
 DOC_LINKS = {
     "index.html": ("Datenschutz", "datenschutz.html", "Impressum", "impressum.html", "English", "index-en.html"),
@@ -370,5 +377,4 @@ for name, body in (("index.html", SUPPORT_DE), ("index-en.html", SUPPORT_EN)):
 """
     with open(os.path.join(DOCS, name), "w", encoding="utf-8") as f:
         f.write(HEAD.format(lang=lang, title="Hilfe" if lang == "de" else "Help", app=APP) + body + foot)
-open(os.path.join(DOCS, ".nojekyll"), "w").close()  # GitHub Pages: Dateien unverändert ausliefern, kein Jekyll
-print("Rechtstexte geschrieben:", ", ".join(PAGES), "· Webseite in docs/")
+print("Rechtstexte geschrieben:", ", ".join(PAGES), "· Webfassung in docs/rechtliches/bit-fuer-bit/")

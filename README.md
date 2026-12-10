@@ -31,7 +31,8 @@ www/vendor/               QR-Erzeugung (MIT), QR-Lesen (Apache-2.0), native.js (
 www/datenschutz(-en).html, impressum(-en).html, lizenzen(-en).html   erzeugt von tools/make-legal.py
 native/bridge.js          Brücke zu den nativen Bausteinen (Speicher-Sicherung, Teilen, Vorlesen)
 ios/                      iOS-Projekt (Capacitor 8, Swift Package Manager)
-.github/workflows/        Prüfen · iOS TestFlight · iOS Zertifikat erstellen
+.github/workflows/        Prüfen · iOS TestFlight · iOS Zertifikat erstellen (alle nur von Hand; TestFlight prüft vorher auf Linux)
+docs/rechtliches/bit-fuer-bit/  Webfassung der Rechtstexte und Supportseite (für simaehlmann-cloud.github.io)
 validate.js               statische Prüfung (Übersetzungen, Lösbarkeit aller Aufgaben, verbotene Namen)
 smoketest.py              Ablauftest im Browser: alle Stationen in DE und EN bis zum Ende, Fehlerpfade
 ```
@@ -44,6 +45,8 @@ python3 tools/dom-test.py       # ergänzender Chromium-DOM-Test
 python3 smoketest.py            # --shots legt Bildschirmfotos in shots/ ab
 ```
 Rechtstexte nur in `tools/make-legal.py` ändern, dann `python3 tools/make-legal.py` (die Versionsangabe kommt aus `package.json`).
+Die Webfassung landet in `docs/rechtliches/bit-fuer-bit/` und wird von Hand ins Repository `simaehlmann-cloud.github.io` kopiert
+(Support: https://simaehlmann-cloud.github.io/rechtliches/bit-fuer-bit/, Datenschutz: https://simaehlmann-cloud.github.io/rechtliches/bit-fuer-bit/datenschutz.html). Die Dateien direkt in `docs/` gehören zur alten Adresse und werden nach dem Umzug gelöscht.
 
 ## iOS-App
 ```bash

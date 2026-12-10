@@ -259,7 +259,8 @@ const bestStars = (stars, sid, lvl) => (lvl ? stars[sid + '@' + lvl] || 0 : Math
 function stationStatus(stars, stats, sid, lvl) {
   const s = bestStars(stars, sid, lvl);
   if (!s) return 0;
-  const st = lvl ? stats[sid + '@' + lvl] : stats[sid];
+  // Statistik je Stufe gibt es nur lokal; QR-Abgaben und ältere Daten enthalten nur die Gesamtstatistik
+  const st = (lvl && stats[sid + '@' + lvl]) || stats[sid];
   const errRate = st && st.n ? st.e / st.n : 0;
   return s >= 2 && errRate < 4 ? 2 : 1;
 }

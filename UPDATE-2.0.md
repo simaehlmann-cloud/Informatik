@@ -47,10 +47,17 @@ Vollständiges aktualisiertes Quellprojekt, noch kein veröffentlichter oder sig
 Die 288 Durchläufe umfassen 216 Kombinationen der 36 bestehenden Stationen sowie 72 Kombinationen der neuen Stationen. Test läuft mit den echten JS-Dateien und Browser-DOM, eingebautem Lösungsmechanismus, simuliertem Storage und ohne native Brücke. Geprüft sind u. a. Erreichen des Abschlusses, drei Sterne, stufenspezifische Statistik, ausgewählte falsche Quizantworten mit Wiederholung, Caesar-Fehler und Überspringen, Dashboard, fünf Fragen im Kurztraining und fehlende öffentliche Testattribute. Nicht jeder mögliche falsche Lösungsweg, jede Drag-and-drop-Geste oder jede Geräteauflösung wurde damit geprüft.
 
 ### Nicht verifiziert
-- Der gewöhnliche URL-basierte `smoketest.py` war wegen ERR_BLOCKED_BY_ADMINISTRATOR in der Ausführungsumgebung nicht ausführbar. Er bleibt zusammen mit dem neuen DOM-Test im Workflow „Prüfen“ erhalten.
 - Kein Xcode/Mac, keine Signatur, kein iOS-Simulator und keine echten iOS-Geräte in der Testumgebung. Kein bestätigtes Xcode-27-Archiv.
-- App-Store-Screenshots und Videos nicht neu aufgenommen; Store-Texte und Mediengenerator aktualisiert. Keine Änderung des bestehenden Eintrags oder GitHub-Repositorys vorgenommen.
 - Kein vollständiges adaptives Aufgabenmodell auf Einzelfragenebene, kein separater Wissenscheck, keine neuen Abzeichen, keine QR-Unterrichtsaufträge, Wochenpläne, PDF-Berichte oder manuelle Backup-/Importfunktion. Diese sind bewusst nicht in diesem Entwicklungsstand enthalten; zuerst Stabilität und einfache Lernoberfläche sichern.
+
+## Nachtrag 10.12.2026 (zweiter TestFlight-Build 2.0.0)
+- Tippfehler „Pflaumenn“ korrigiert (KI → Aus Beispielen lernen).
+- NICHT-Schaltung: doppelte Frage (NICHT 0) auf Stufe 2 durch „Wie viele Eingänge hat ein NICHT-Gatter?“ ersetzt.
+- Klassenauswertung mit Stufenfilter: Gibt es keine Statistik je Stufe (QR-Abgaben, ältere Daten), wird wieder die Gesamtstatistik herangezogen (wie in 1.0.1). Vorher zählte jede Station mit ≥ 2 Sternen als „sicher“, unabhängig von den Fehlern.
+- `smoketest.py` läuft wieder vollständig (3.026 Prüfungen, 0 Fehler).
+- Rechtstexte im Web ziehen um nach https://simaehlmann-cloud.github.io/rechtliches/bit-fuer-bit/ (Erzeugung in `docs/rechtliches/bit-fuer-bit/`); die alten Dateien in `docs/` bleiben bis zur Veröffentlichung von 2.0 liegen.
+- Workflows: „Prüfen“ nur noch von Hand und automatisch als Linux-Vorstufe von „iOS TestFlight“.
+- Screenshots und Vorschauvideos für 2.0 neu erzeugt.
 
 ## Xcode 27 und Freigabe
 - Capacitor 8.6.x, Swift Package Manager, UIScene-Lebenszyklus; überflüssiger UISceneStoryboardFile-Eintrag entfernt.
