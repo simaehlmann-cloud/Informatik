@@ -1,8 +1,11 @@
 name: Prüfen
 
+# Läuft nur noch auf Anforderung (privates Repository: Actions-Minuten sparen):
+# - von Hand: GitHub → Actions → „Prüfen“ → „Run workflow“
+# - automatisch als erster Schritt von „iOS TestFlight“ (Linux, bevor macOS-Minuten anfallen)
 on:
-  push:
-  pull_request:
+  workflow_dispatch:
+  workflow_call:
 
 jobs:
   pruefen:
@@ -26,7 +29,11 @@ jobs:
       - name: Rechtstexte aktuell?
         run: |
           python3 tools/make-legal.py
-          git diff --exit-code www/*.html docs/ || { echo "::error::Rechtstexte veraltet – 'python3 tools/make-legal.py' ausführen und einchecken"; exit 1; }
+          # erkennt geänderte UND fehlende (nicht eingecheckte) Dateien
+          if [ -n "$(git status --porcelain -- www docs/rechtliches)" ]; then
+            git status --short -- www docs/rechtliches
+            echo "::error::Rechtstexte veraltet – 'python3 tools/make-legal.py' ausführen und einchecken (Webfassung: docs/rechtliches/bit-fuer-bit/)"; exit 1
+          fi
       - name: Ablauftest im Browser (alle Stationen, Stufen, Profile, Schule)
         run: |
           pip install playwright

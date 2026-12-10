@@ -2,6 +2,8 @@ name: iOS TestFlight
 
 # Baut die iOS-App auf einem Mac von GitHub und lädt sie zu TestFlight hoch – ohne eigenen Mac.
 # Start von Hand: GitHub → Actions → „iOS TestFlight“ → „Run workflow“.
+# Nur starten, wenn ein Update zu App Store Connect hochgeladen werden soll (macOS-Minuten sind im
+# privaten Repository knapp: Freikontingent ≈ 190 macOS-Minuten im Monat).
 #
 # Einmalig nötig (GitHub → Settings → Secrets and variables → Actions → New repository secret):
 #   APPLE_TEAM_ID   Team-ID aus developer.apple.com → Membership (10 Zeichen)
@@ -25,7 +27,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Zuerst die komplette Prüfkette auf Linux (günstig). Schlägt sie fehl, startet der Mac gar nicht.
+  pruefen:
+    uses: ./.github/workflows/pruefen.yml
+
   testflight:
+    needs: pruefen
     runs-on: xcode-27
     timeout-minutes: 60
     steps:
