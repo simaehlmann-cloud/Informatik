@@ -166,8 +166,8 @@ const CHAPTERS = [
   kc: T('Jg. 10 – Aufbau des Internets: Schutzmaßnahmen (Passwörter), Formen des Datenmissbrauchs.', 'Year 10 – structure of the internet: protection (passwords), forms of data misuse.'),
   merk: [
     { h: T('Was macht ein Passwort sicher?', 'What makes a password strong?'), p: T(
-      '<ul><li><b>Länge</b> ist am wichtigsten – mindestens 12 Zeichen.</li><li>Verschiedene Zeichenarten: klein, groß, Ziffern, Sonderzeichen.</li><li>Keine Namen, Geburtstage, Wörter aus dem Wörterbuch oder Tastaturmuster wie <code>qwertz</code>.</li><li>Für jeden Zugang ein <b>eigenes</b> Passwort.</li></ul>',
-      '<ul><li><b>Length</b> matters most – at least 12 characters.</li><li>Different kinds of characters: lower case, upper case, digits, symbols.</li><li>No names, birthdays, dictionary words or keyboard patterns such as <code>qwerty</code>.</li><li>A <b>different</b> password for every account.</li></ul>') },
+      '<ul><li><b>Länge</b> ist wichtig. Nutze möglichst mindestens 15 Zeichen, wenn nur das Passwort schützt.</li><li>Mehrere zufällig gewählte Wörter können ein gutes Passwort bilden. Verschiedene Zeichenarten sind keine Pflicht.</li><li>Vermeide Namen, Geburtstage, häufige Wörter als alleinige Passwörter und Tastaturmuster wie <code>qwertz</code>.</li><li>Für jeden Zugang ein <b>eigenes</b> Passwort.</li></ul>',
+      '<ul><li><b>Length</b> matters. Aim for at least 15 characters when a password is the only protection.</li><li>Several randomly chosen words can make a good password. Mixing character types is not mandatory.</li><li>Avoid names, birthdays, common single-word passwords and keyboard patterns such as <code>qwerty</code>.</li><li>A <b>different</b> password for every account.</li></ul>') },
     { h: T('Wie knackt man Passwörter?', 'How are passwords cracked?'), p: T(
       '<p>Beim <b>Durchprobieren</b> (Brute Force) testet ein Rechner alle Möglichkeiten – schnelle Rechner schaffen Milliarden pro Sekunde. Die Zahl der Möglichkeiten ist <code>Zeichenvorrat<sup>Länge</sup></code>. Jedes zusätzliche Zeichen vervielfacht sie.</p><p>Bei <b>Wörterbuch-Angriffen</b> werden zuerst häufige Passwörter und Wörter probiert – darum sind <code>Sommer2026</code> oder <code>P@ssw0rt</code> schnell geknackt.</p>',
       '<p>With <b>brute force</b> a computer tries every possibility – fast machines manage billions per second. The number of possibilities is <code>character set<sup>length</sup></code>. Every extra character multiplies it.</p><p><b>Dictionary attacks</b> try common passwords and words first – that is why <code>Summer2026</code> or <code>P@ssw0rd</code> are cracked quickly.</p>') },
@@ -178,12 +178,12 @@ const CHAPTERS = [
   stations: [
     { id: 'pw-build', type: 'pwbuild', merk: 0,
       title: T('Passwort-Baustelle', 'Password building site'), desc: T('Erfülle alle zehn Regeln', 'Meet all ten rules'),
-      how: T('Tippe ein Passwort ein. Mit jeder erfüllten Regel erscheint eine neue. Erfüllte Regeln werden grün. Gib hier nie ein echtes Passwort ein!',
-        'Type a password. Each rule you meet unlocks a new one. Rules you meet turn green. Never type a real password here!'),
+      how: T('Tippe ein Passwort ein. Mit jeder erfüllten Regel erscheint eine neue. Erfüllte Regeln werden grün. Das sind Spielregeln, keine allgemeinen Passwortregeln. Gib hier nie ein echtes Passwort ein!',
+        'Type a password. Each rule you meet unlocks a new one. Rules you meet turn green. These are puzzle rules, not general password rules. Never type a real password here!'),
       hint: T('Ziffern, die zusammen 15 ergeben: z. B. 7 und 8, oder 5, 5 und 5 – aber Achtung bei Regel 10!', 'Digits adding up to 15: e.g. 7 and 8, or 5, 5 and 5 – but watch out for rule 10!'),
       task: T('Baue ein Passwort, das alle Regeln erfüllt.', 'Build a password that meets every rule.'),
       example: T('Igel!Mai78xyzQ', 'Owl!May78xyzQ'),
-      final: T('Geschafft! Dein Passwort erfüllt alle Regeln. Echte Regeln sind einfacher – aber Länge und Vielfalt zählen immer.', 'Done! Your password meets every rule. Real rules are simpler – but length and variety always count.'),
+      final: T('Geschafft! Dein Passwort erfüllt alle Regeln. Im Alltag zählen vor allem Länge, Zufälligkeit und ein eigenes Passwort für jeden Dienst.', 'Done! Your password meets every rule. In everyday life, length, randomness and a unique password for each service matter.'),
       rules: [
         { t: T('Mindestens 8 Zeichen.', 'At least 8 characters.'), test: s => [...s].length >= 8 },
         { t: T('Mindestens ein Großbuchstabe.', 'At least one capital letter.'), test: s => /[A-ZÄÖÜ]/.test(s) },
@@ -202,7 +202,7 @@ const CHAPTERS = [
         'Choose the kinds of characters and the length. The calculator shows how many possibilities there are and how long a fast computer would need at most.'),
       rounds: [
         { sets: ['digits'], sec: 86400, q: T('Nur Ziffern (wie eine PIN): Welche Länge braucht man mindestens, damit das Knacken länger als einen Tag dauert?', 'Digits only (like a PIN): what is the shortest length that takes more than one day to crack?'),
-          why: T('Mit 15 Ziffern gibt es 10¹⁵ Möglichkeiten – das dauert gut einen Tag. Eine 4-stellige PIN ist sofort geknackt!', 'With 15 digits there are 10¹⁵ possibilities – that takes just over a day. A 4-digit PIN is cracked instantly!'),
+          why: T('Mit 15 Ziffern gibt es 10¹⁵ Möglichkeiten – das dauert gut einen Tag. Eine 4-stellige PIN wäre in diesem Modell ohne Sperre sehr schnell geknackt.', 'With 15 digits there are 10¹⁵ possibilities – that takes just over a day. A 4-digit PIN would be cracked very quickly in this model without a lockout.'),
           hint: T('Schalte nur 0–9 ein und schiebe die Länge, bis mehr als 1 Tag dasteht.', 'Switch on only 0–9 and move the length until it shows more than 1 day.') },
         { sets: ['lower'], sec: 365.25 * 86400, q: T('Nur Kleinbuchstaben: Wie lang muss das Passwort mindestens sein, damit es länger als ein Jahr dauert?', 'Lower-case letters only: what is the shortest length that takes more than a year?'),
           why: T('13 Kleinbuchstaben reichen für mehr als ein Jahr – aber nur, wenn es kein echtes Wort ist.', '13 lower-case letters are enough for more than a year – but only if it is not a real word.'),
@@ -219,7 +219,7 @@ const CHAPTERS = [
       items: [
         { t: 'hallo123', b: 'bad', why: T('Ein Wort plus „123“ – steht in jeder Liste der häufigsten Passwörter.', 'A word plus “123” – it is on every list of common passwords.') },
         { t: T('Sommer2026', 'Summer2026'), b: 'bad', why: T('Jahreszeit + Jahr ist ein beliebtes Muster und schnell erraten.', 'Season + year is a popular pattern and quickly guessed.') },
-        { t: 'Tg7!pQ2#mZ9x', b: 'good', why: T('12 Zeichen, alle vier Zeichenarten, kein Wort – stark.', '12 characters, all four kinds, no word – strong.') },
+        { t: 'Tg7!pQ2#mZ9x', b: 'good', why: T('12 schwer erratbare Zeichen – stärker als typische Muster. Verwende nie ein Beispiel als echtes Passwort.', '12 hard-to-guess characters – stronger than common patterns. Never reuse an example as a real password.') },
         { t: 'qwertz', b: 'bad', why: T('Eine Tastaturreihe – wird als Erstes ausprobiert.', 'A row on the keyboard – one of the first things attackers try.') },
         { t: 'Lisa2011', b: 'bad', why: T('Name + Geburtsjahr lässt sich oft aus sozialen Netzwerken erraten.', 'Name + year of birth can often be guessed from social media.') },
         { t: T('Kiwi-Turm-blau-Regen7', 'Kiwi-Tower-blue-Rain7'), b: 'good', why: T('Eine lange Passphrase aus zufälligen Wörtern – stark und gut zu merken.', 'A long passphrase of random words – strong and easy to remember.') },
@@ -574,8 +574,8 @@ const CHAPTERS = [
       '<ul><li>Sender address does not match the company</li><li>impersonal greeting (“Dear customer”)</li><li>time pressure and threats (“within 24 hours”)</li><li>links to unfamiliar addresses</li><li>requests for a password, PIN or payment</li><li>too good to be true (“You have won!”)</li></ul>') },
     { h: T('Personenbezogene Daten', 'Personal data'), p: T('<p>Das sind alle Angaben, mit denen man eine Person erkennen kann – direkt (Name, Foto) oder indirekt (IP-Adresse, Standort, Benutzername).</p>',
       '<p>This is any information that identifies a person – directly (name, photo) or indirectly (IP address, location, user name).</p>') },
-    { h: T('Deine Rechte', 'Your rights'), p: T('<ul><li><b>Informationelle Selbstbestimmung:</b> Du entscheidest grundsätzlich selbst, wer was über dich erfährt.</li><li>Die <b>DSGVO</b> gibt dir ein Recht auf Auskunft, Berichtigung und Löschung.</li><li><b>Recht am eigenen Bild:</b> Fotos von anderen nur mit deren Erlaubnis veröffentlichen.</li><li>In Deutschland kannst du ab 16 Jahren selbst in die Datenverarbeitung bei Online-Diensten einwilligen, vorher müssen die Eltern zustimmen.</li></ul>',
-      '<ul><li><b>Informational self-determination:</b> in principle you decide who learns what about you.</li><li>The <b>GDPR</b> gives you the right to access, correct and delete your data.</li><li><b>Right to your own image:</b> only publish photos of others with their permission.</li><li>In Germany you can consent to data processing by online services yourself from age 16; before that, parents must agree.</li></ul>') },
+    { h: T('Deine Rechte', 'Your rights'), p: T('<ul><li><b>Informationelle Selbstbestimmung:</b> Du entscheidest grundsätzlich selbst, wer was über dich erfährt.</li><li>Die <b>DSGVO</b> gibt dir Rechte auf Auskunft, Berichtigung und unter bestimmten Voraussetzungen Löschung.</li><li><b>Recht am eigenen Bild:</b> Fotos von anderen nur mit deren Erlaubnis veröffentlichen.</li><li>Wird ein Online-Dienst Kindern direkt angeboten und verarbeitet Daten auf Basis ihrer Einwilligung, dürfen sie in Deutschland ab 16 selbst einwilligen. Darunter ist die Zustimmung der Sorgeberechtigten nötig.</li></ul>',
+      '<ul><li><b>Informational self-determination:</b> in principle you decide who learns what about you.</li><li>The <b>GDPR</b> gives you rights to access, correct and, under certain conditions, delete your data.</li><li><b>Right to your own image:</b> only publish photos of others with their permission.</li><li>When an online service is offered directly to children and relies on their consent to process data, children in Germany can consent from age 16. Below that, a guardian must agree.</li></ul>') },
     { h: T('AGB lesen lohnt sich', 'Read the terms'), p: T('<p>In den <b>Allgemeinen Geschäftsbedingungen</b> steht, was ein Dienst mit deinen Daten und Inhalten machen darf. Achte z. B. auf Rechte an deinen Fotos und die Weitergabe an Dritte.</p>',
       '<p>The <b>terms and conditions</b> say what a service may do with your data and content. Look out for rights to your photos and data being passed on to third parties.</p>') }
   ],
@@ -640,8 +640,8 @@ const CHAPTERS = [
           why: T('Nach der DSGVO muss der Anbieter dir Auskunft geben.', 'Under the GDPR the provider has to tell you.') },
         { q: T('In den AGB einer Foto-App steht: „Wir dürfen hochgeladene Bilder weltweit für Werbung nutzen.“ Was bedeutet das?', 'An app’s terms say: “We may use uploaded pictures worldwide for advertising.” What does that mean?'),
           opts: [T('Deine Fotos könnten in Werbung auftauchen.', 'Your photos could appear in adverts.'), T('Nichts – AGB gelten nicht.', 'Nothing – terms do not apply.'), T('Die App bezahlt dich dafür.', 'The app pays you for it.')], a: 0,
-          why: T('Mit der Zustimmung zu den AGB gibst du Rechte ab. Darum lohnt sich ein Blick hinein.', 'By accepting the terms you give away rights. That is why they are worth a look.') },
-        { q: T('Ab welchem Alter kannst du in Deutschland selbst in die Datenverarbeitung eines Online-Dienstes einwilligen?', 'From what age can you consent to an online service processing your data yourself in Germany?'),
+          why: T('AGB können Nutzungsrechte regeln. Nicht jede Klausel ist automatisch wirksam. Lies sie aufmerksam.', 'Terms can grant usage rights. Not every clause is automatically valid. Read them carefully.') },
+        { q: T('Ein Online-Dienst richtet sich direkt an Kinder und braucht ihre Einwilligung zur Datenverarbeitung. Ab welchem Alter darfst du in Deutschland selbst einwilligen?', 'An online service is offered directly to children and relies on their consent to process data. From what age can you consent yourself in Germany?'),
           opts: ['16', '12', '14', '18'], a: 0, why: T('In Deutschland gilt 16 Jahre. Vorher müssen die Eltern zustimmen.', 'In Germany it is 16. Before that, parents have to agree.') },
         { q: T('Du findest im Internet ein tolles Bild und möchtest es auf deiner eigenen Webseite zeigen. Was gilt?', 'You find a great picture online and want to show it on your own website. What applies?'),
           opts: [T('Nur mit Erlaubnis oder passender Lizenz, z. B. einer freien Lizenz mit Namensnennung.', 'Only with permission or a suitable licence, e.g. a free licence with attribution.'), T('Alles im Internet ist frei.', 'Everything on the internet is free.'), T('Wenn ich die Quelle nenne, ist es immer erlaubt.', 'It is always allowed if I name the source.')], a: 0,

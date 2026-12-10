@@ -222,22 +222,22 @@ CHAPTERS.unshift({
       tasks: [
         { goal: T('Ordne die Einheiten von klein nach groß.', 'Order the units from small to large.'), blocks: [B('Byte', 'var'), B('Kilobyte (KB)', 'var'), B('Megabyte (MB)', 'var'), B('Gigabyte (GB)', 'var'), B('Terabyte (TB)', 'var')],
           why: T('Jede Stufe ist etwa 1000-mal so groß wie die vorige.', 'Each step is about 1000 times the one before.'), hint: T('Kilo = tausend, Mega = Million, Giga = Milliarde, Tera = Billion.', 'Kilo = thousand, mega = million, giga = billion, tera = trillion.') },
-        { goal: T('Ordne die Dateien nach ihrer Größe – die kleinste zuerst.', 'Order the files by size – smallest first.'), blocks: [B(T('Textnachricht', 'Text message'), 'op'), B(T('Handyfoto', 'Phone photo'), 'op'), B(T('Film (2 Stunden)', 'Film (2 hours)'), 'op'), B(T('Ganze Festplatte voll', 'Whole hard disk full'), 'op')],
+        { goal: T('Ordne die Dateien nach ihrer Größe – die kleinste zuerst.', 'Order the files by size – smallest first.'), blocks: [B(T('Textnachricht (100 B)', 'Text message (100 B)'), 'op'), B(T('Handyfoto (3 MB)', 'Phone photo (3 MB)'), 'op'), B(T('Film (4 GB)', 'Film (4 GB)'), 'op'), B(T('Volle Festplatte (2 TB)', 'Full hard disk (2 TB)'), 'op')],
           why: T('Etwa 100 Byte → 3 MB → 4 GB → 2 TB.', 'About 100 bytes → 3 MB → 4 GB → 2 TB.') }
       ],
       levels: {
         1: { tasks: [
           { goal: T('Ordne die Einheiten von klein nach groß.', 'Order the units from small to large.'), blocks: [B('Byte', 'var'), B('Kilobyte (KB)', 'var'), B('Megabyte (MB)', 'var'), B('Gigabyte (GB)', 'var')],
             why: T('Byte ist am kleinsten, Gigabyte am größten.', 'Byte is the smallest, gigabyte the largest.'), hint: T('Kilo ist klein, Mega größer, Giga am größten.', 'Kilo is small, mega bigger, giga the biggest.') },
-          { goal: T('Was ist am kleinsten? Ordne von klein nach groß.', 'What is smallest? Order from small to large.'), blocks: [B(T('Textnachricht', 'Text message'), 'op'), B(T('Handyfoto', 'Phone photo'), 'op'), B(T('Film', 'Film'), 'op')],
+          { goal: T('Was ist am kleinsten? Ordne von klein nach groß.', 'What is smallest? Order from small to large.'), blocks: [B(T('Textnachricht (100 B)', 'Text message (100 B)'), 'op'), B(T('Handyfoto (3 MB)', 'Phone photo (3 MB)'), 'op'), B(T('Film (4 GB)', 'Film (4 GB)'), 'op')],
             why: T('Text ist winzig, ein Foto größer, ein Film riesig.', 'Text is tiny, a photo bigger, a film huge.') }
         ] },
         3: { tasks: [
           { goal: T('Ordne von klein nach groß.', 'Order from small to large.'), blocks: [B('Bit', 'var'), B('Byte', 'var'), B('Kilobyte (KB)', 'var'), B('Megabyte (MB)', 'var'), B('Gigabyte (GB)', 'var'), B('Terabyte (TB)', 'var'), B('Petabyte (PB)', 'var')],
             why: T('8 Bit = 1 Byte, danach jeweils etwa mal 1000.', '8 bits = 1 byte, then about times 1000 each step.') },
-          { goal: T('Ordne nach der Größe – die kleinste zuerst.', 'Order by size – smallest first.'), blocks: [B(T('Ein Buchstabe (1 Byte)', 'One letter (1 byte)'), 'op'), B(T('Eine Seite Text (≈ 3 KB)', 'One page of text (≈ 3 KB)'), 'op'), B(T('Ein Handyfoto (≈ 3 MB)', 'A phone photo (≈ 3 MB)'), 'op'), B(T('Ein Spiel (≈ 50 GB)', 'A game (≈ 50 GB)'), 'op'), B(T('Eine große Festplatte (≈ 4 TB)', 'A large hard disk (≈ 4 TB)'), 'op')],
+          { goal: T('Ordne nach der Größe – die kleinste zuerst.', 'Order by size – smallest first.'), blocks: [B(T('Ein ASCII-Buchstabe (1 Byte)', 'One ASCII letter (1 byte)'), 'op'), B(T('Eine Seite Text (≈ 3 KB)', 'One page of text (≈ 3 KB)'), 'op'), B(T('Ein Handyfoto (≈ 3 MB)', 'A phone photo (≈ 3 MB)'), 'op'), B(T('Ein Spiel (≈ 50 GB)', 'A game (≈ 50 GB)'), 'op'), B(T('Eine große Festplatte (≈ 4 TB)', 'A large hard disk (≈ 4 TB)'), 'op')],
             why: T('Von Byte über KB, MB und GB bis TB.', 'From bytes via KB, MB and GB to TB.') },
-          { goal: T('Ordne die Speicher nach der Zugriffsgeschwindigkeit – den schnellsten zuerst.', 'Order the storage by access speed – fastest first.'), blocks: [B(T('Arbeitsspeicher (RAM)', 'Memory (RAM)'), 'var'), B('SSD', 'var'), B(T('Festplatte (HDD)', 'Hard disk (HDD)'), 'var'), B(T('Cloud über das Internet', 'Cloud over the internet'), 'var')],
+          { goal: T('Ordne typische Speicher nach der Zugriffsgeschwindigkeit bei langsamer Internetverbindung – den schnellsten zuerst.', 'Order typical storage by access speed with a slow internet connection – fastest first.'), blocks: [B(T('Arbeitsspeicher (RAM)', 'Memory (RAM)'), 'var'), B('SSD', 'var'), B(T('Festplatte (HDD)', 'Hard disk (HDD)'), 'var'), B(T('Cloud über das Internet', 'Cloud over the internet'), 'var')],
             why: T('RAM ist am schnellsten, die Cloud hängt von der Internetverbindung ab.', 'RAM is fastest, the cloud depends on the internet connection.') }
         ] }
       } },

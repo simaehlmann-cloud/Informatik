@@ -22,7 +22,7 @@ const sandbox = {
   location: { search: '', hash: '' }
 };
 vm.createContext(sandbox);
-for (const f of ['i18n.js', 'core.js', 'content.js', 'devices.js', 'content-hardware.js', 'content-levels.js', 'games-generic.js', 'games-table.js', 'games-security.js', 'games-code.js', 'games-tech.js', 'games-hardware.js', 'profiles.js', 'account.js', 'admin.js']) {
+for (const f of ['i18n.js', 'core.js', 'content.js', 'devices.js', 'content-hardware.js', 'content-levels.js', 'content-update.js', 'games-generic.js', 'games-table.js', 'games-security.js', 'games-code.js', 'games-tech.js', 'games-hardware.js', 'profiles.js', 'account.js', 'admin.js']) {
   const code = fs.readFileSync(path.join(WWW, 'js', f), 'utf8');
   // const/let auf oberster Ebene sichtbar machen
   vm.runInContext(code + `\n;Object.assign(globalThis, (() => { try { return { I18N, CHAPTERS, DATA, GAMES, Store, SHA, pwHash, STATION_ORDER, pwRules, pwOk, makeOtp, schoolYearEnd, resultCode, parseResultCode, classCode, parseClassCode, B64, hasSequence, resolveStation, evalFormula, pcCheck, PC_CATS, PC_SLOTS, DEVICES, LEVELS, YEAR, caesar, vigenere, minLength, CHARSETS, shortestHops, NET, SENSORS, ACTION_PATTERNS, countBlocks, toProg, flatten, DIRS, TURN_L, TURN_R, MONTHS, ANIMALS }; } catch (e) { return {}; } })());`, sandbox, { filename: f });
@@ -386,6 +386,16 @@ ye('2026-11-25', '2027-07-31'); ye('2027-03-01', '2027-07-31'); ye('2027-08-15',
   const twin = Object.assign({}, prof, { id: B.enc(globalThis.crypto.getRandomValues(new Uint8Array(6))) });
   const r1 = await sandbox.parseResultCode(await sandbox.resultCode(prof), [klass]), r2 = await sandbox.parseResultCode(await sandbox.resultCode(twin), [klass]);
   ok(r1.result && r2.result && r1.result.pid === prof.id && r2.result.pid === twin.id && r1.result.pid !== r2.result.pid, 'gleiche Namen: Profilkennung unterscheidet die Abgaben');
+  // Legacy 1.0.x submissions have exactly the first 36 IDs in this fixed order.
+  const legacyIds = 'hw-io hw-inside hw-ports hw-build hw-doctor hw-storage hw-size hw-os tab-cells tab-formula tab-filter tab-copy tab-chart pw-build pw-crack pw-sort pw-myth bl-maze bl-predict bl-order bl-bug kr-caesar kr-crack kr-vig mc-eva mc-matrix mc-if cd-bin cd-ascii cd-rgb nt-match nt-route nt-quiz dt-phish dt-pers dt-law'.split(' ');
+  ok(SO.slice(0,36).join() === legacyIds.join(), 'Alte Stationsreihenfolge unverändert');
+  const appended = SO.splice(36);
+  let oldCode; try { oldCode = await sandbox.resultCode(prof); } finally { SO.push(...appended); }
+  const oldBack = await sandbox.parseResultCode(oldCode, [klass]);
+  ok(!oldBack.error && Object.entries(oldBack.result.stars).every(([k,v])=>stars[k]===v && legacyIds.includes(k.split('@')[0])) && Object.entries(stars).filter(([k])=>legacyIds.includes(k.split('@')[0])).length===Object.keys(oldBack.result.stars).length, 'Alter 36-Stationen-Abgabecode: Sterne');
+  ok(!oldBack.error && Object.entries(stats).filter(([k])=>legacyIds.includes(k)).every(([k,v])=>oldBack.result.stats[k]?.n===v.n && oldBack.result.stats[k]?.e===v.e && oldBack.result.stats[k]?.h===v.h && oldBack.result.stats[k]?.t===v.t), 'Alter 36-Stationen-Abgabecode: Statistik');
+  ok(sandbox.evalFormula('=ANZAHL(B2:B7)',DATA.shop)===5 && sandbox.evalFormula('=COUNT(B7)',DATA.shop)===0 && sandbox.evalFormula('=SUM(B7)',DATA.shop)===0, 'Leere Zellen dürfen bei ANZAHL nicht gezählt werden');
+  for(const malformed of ['=SUM(B2:B6', '=SUM(B2;)', '=1 extra', '="offen']) {let rejected=false;try{sandbox.evalFormula(malformed,DATA.shop);}catch(e){rejected=true;}ok(rejected,'Ungültige Formel abweisen: '+malformed);}
   const code = await sandbox.resultCode(prof);
   ok(code.length < 600, `Abgabe-Code zu lang (${code.length} Zeichen)`);
   const back = await sandbox.parseResultCode(code, [klass]);

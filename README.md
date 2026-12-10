@@ -3,8 +3,8 @@
 Selbstlern-App für den Informatikunterricht in den Jahrgängen 9 und 10 (Niedersachsen) – für Stunden ohne Computerraum.
 Schulversion als Einmalkauf: keine Kaufknöpfe, kein Konto, offline, keine Daten verlassen das Gerät. Deutsch/Englisch per Flaggen.
 
-**9 Themen, 36 Stationen, je 3 Stufen** (Einsteiger · Fortgeschritten · Profi): Computer & Hardware (mit PC-Werkstatt) · Tabellenkalkulation · Sichere Passwörter · Blockprogrammierung · Verschlüsselung ·
-Mikrocontroller · Daten codieren · Internet · Daten & Recht. Jedes Thema mit Merkkasten, jede Station mit Hilfe und Tipps (Tipp kostet einen Stern).
+**12 Themen, 48 Stationen, je 3 Stufen** (Einsteiger · Fortgeschritten · Profi): Computer & Hardware (mit PC-Werkstatt) · Tabellenkalkulation · Sichere Passwörter · Blockprogrammierung · Verschlüsselung ·
+Mikrocontroller · Daten codieren · Internet · Daten & Recht · Algorithmen · Digitale Logik · KI-Grundlagen. Jedes Thema mit Merkkasten, jede Station mit Hilfe und Tipps (Tipp auf Stufe 2/3 kostet einen Stern).
 
 Bewusst **ohne Produktnamen** von Programmierumgebungen, Lernplatinen, Tabellenprogrammen und Plattformen – `validate.js` bricht sonst ab.
 
@@ -15,6 +15,7 @@ www/css/app.css           Gestaltung (hell/dunkel, große Schrift)
 www/js/i18n.js            Oberflächentexte DE/EN
 www/js/core.js            Speicher, Sprache, Symbole, Töne, Bottom-Sheet
 www/js/content.js         Themen, Stationen, Merkkästen, Aufgaben (DE/EN) – Grundfassung = Stufe 2
+www/js/content-update.js  Algorithmen, digitale Logik, KI (alle Stufen)
 www/js/content-hardware.js Thema Computer & Hardware (alle Stufen)
 www/js/content-levels.js  Stufen 1 und 3 der übrigen Stationen (pick/add/ersetzen)
 www/js/devices.js         Geräte-Zeichnungen und i-Karten
@@ -39,6 +40,7 @@ smoketest.py              Ablauftest im Browser: alle Stationen in DE und EN bis
 ```bash
 python3 -m http.server 8765 --directory www   # http://localhost:8765/index.html
 node validate.js
+python3 tools/dom-test.py       # ergänzender Chromium-DOM-Test
 python3 smoketest.py            # --shots legt Bildschirmfotos in shots/ ab
 ```
 Rechtstexte nur in `tools/make-legal.py` ändern, dann `python3 tools/make-legal.py` (die Versionsangabe kommt aus `package.json`).
@@ -63,7 +65,7 @@ Auf Stufe 1 sind Tipps kostenlos, nach 2 Fehlern erscheint der Tipp automatisch.
 
 ## Profile, Eltern- und Lehrkraftbereich (ab 0.3)
 - **Ersteinrichtung:** „Zuhause“ (Elternbereich) oder „Schule“ (Lehrkraftbereich), Passwort für diesen Bereich, bei Schule: Namen selbst eingeben oder Kürzel aus der Klassenliste.
-- **Profile:** bis zu 40 je Gerät, jedes mit eigenem Passwort. Regeln: ≥ 12 Zeichen (wie im Lernbaustein), ≥ 3 Zeichenarten (oder Passphrase ≥ 16), keine Zahlen-/Buchstabenfolgen (123, abc), keine Tastaturmuster, nichts dreifach, keine häufigen Wörter, nicht der eigene Name.
+- **Profile:** bis zu 40 je Gerät, jedes mit eigenem Passwort. Regeln: ≥ 12 Zeichen (bestehende App-Regeln, nicht allgemeine Passwortempfehlungen), ≥ 3 Zeichenarten (oder Passphrase ≥ 16), keine Zahlen-/Buchstabenfolgen (123, abc), keine Tastaturmuster, nichts dreifach, keine häufigen Wörter, nicht der eigene Name.
   Gespeichert wird nur ein PBKDF2-Hash (SHA-256, 120 000 Runden, Salt). Sperre nach 5 Fehlversuchen (30 s, dann doppelt). Abmeldung nach 15 Minuten Pause.
 - **Zurücksetzen:** im geschützten Bereich → Einmal-Passwort, das Kind legt danach ein eigenes fest. Bereichs-Passwort vergessen → nur „Alle Daten löschen“.
 - **Klasse:** Lehrkraft legt Klasse an (optional Kürzelliste) → Klassen-QR. Kinder treten bei → „Fortschritt abgeben“ zeigt einen signierten QR-Code

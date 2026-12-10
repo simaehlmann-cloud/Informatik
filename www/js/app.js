@@ -2,8 +2,9 @@
 'use strict';
 
 const root = document.getElementById('app');
-const TEST = { solver: null, skip: null, fast: /[?&]fast=1\b/.test(location.search) };
-window.__test = {
+const TEST_ENABLED = !(window.Native && Native.isNative) && ['localhost','127.0.0.1','[::1]'].includes(location.hostname) && location.protocol === 'http:';
+const TEST = { solver: null, skip: null, fast: TEST_ENABLED && /[?&]fast=1\b/.test(location.search) };
+if (TEST_ENABLED) window.__test = {
   solve: () => (TEST.solver ? TEST.solver() : false),
   skip: () => (TEST.skip ? TEST.skip() : false), // Ablauftest: Überspringen ohne vorherige Fehlversuche
   hasSolver: () => !!TEST.solver,
@@ -40,6 +41,7 @@ function render() {
   if (!Store.get('mode') || (Store.isFree() && location.hash === '#/setup')) view = setupView();
   else if (adm && Store.get('admin')) view = adm[1] ? classView(adm[1]) : adminView(); // ohne Profile und ohne Bereich gibt es nichts zu öffnen
   else if (!Store.current()) view = loginView();
+  else if (location.hash === '#/training') view = trainingView();
   else if (m && m[1] === 'k' && chapterById(m[2])) view = chapterView(chapterById(m[2]));
   else if (m && m[1] === 's' && findStation(m[2])) view = stationView(findStation(m[2]));
   else view = homeView();
@@ -102,6 +104,8 @@ function homeView() {
         h('div', { class: 'hero-bar' }, h('i', { style: { width: (total ? 100 * done / total : 0) + '%' } })),
         h('span', null, t('progressAll', { n: done, m: total })))),
     h('div', { class: 'lv-row' }, h('span', { class: 'lbl', style: { margin: 0 } }, t('levelLabel')), levelPicker()),
+    learningDashboard(),
+    h('h2', {class:'dashboard-heading'}, L(T('Alle Themen','All topics'))),
     grid,
     h('footer', { class: 'home-foot' },
       h('div', null, t('privacyShort')),
@@ -110,6 +114,28 @@ function homeView() {
         h('a', { href: legalHref('datenschutz') }, t('privacy')),
         h('a', { href: legalHref('impressum') }, t('imprint')))));
 }
+
+function learningDashboard() {
+  const p = Store.current(), lvl = Store.level();
+  const all = CHAPTERS.flatMap(ch => ch.stations.map(st => ({ch,st})));
+  const last = p && p.recent && findStation(p.recent[lvl]);
+  const need = all.filter(({st})=>Store.stars(st.id,lvl)===1 || Store.stars(st.id,lvl)===2).sort((a,b)=>Store.stars(a.st.id,lvl)-Store.stars(b.st.id,lvl));
+  const next = (last && !Store.stars(last.st.id,lvl) ? last : null) || all.find(({st})=>!Store.stars(st.id,lvl)) || last || all[0];
+  const practice = need[0];
+  const tile = (ic,title,detail,action,primary=false)=>h('button',{class:'learn-tile'+(primary?' featured':''),onclick:action},h('span',{class:'learn-icon'},svg(ICONS[ic])),h('span',null,h('b',null,title),h('small',null,detail)),svg(ICONS.arrow));
+  return h('section',{class:'learning-dashboard','aria-label':L(T('Dein Lernplan','Your learning plan'))},
+    tile('play',L(last?T('Weiterlernen','Keep learning'):T('Loslernen','Start learning')),L(next.st.title)+(last && next.st.id===last.st.id ? L(T(' · Station neu starten',' · restart station')) : ''),()=>go('#/s/'+next.st.id),true),
+    tile('undo',L(T('Gezielt wiederholen','Practise again')),practice?L(practice.st.title):L(T('Noch kein Übungsbedarf','No practice needed yet')),()=>practice?go('#/s/'+practice.st.id):openSheet(L(T('Wiederholen','Practice')),h('p',null,L(T('Hier erscheinen Stationen mit einem oder zwei Sternen auf deiner Stufe.','Stations with one or two stars on your level appear here.'))))),
+    tile('bulb',L(T('Kurztraining','Quick practice')),L(T('5 gemischte Fragen','5 mixed questions')),()=>go('#/training')));
+}
+function trainingView() {
+  const lvl = Store.level();
+  const pool = shuffle(CHAPTERS.flatMap(ch=>ch.stations.filter(st=>st.type==='quiz').map(st=>({ch,st:resolveStation(st,lvl)}))));
+  const items = pool.slice(0,5).map(({st})=>shuffle(st.items)[0]);
+  const ch = {id:'training',color:'#385AB4',title:T('Kurztraining','Quick practice'),stations:[]};
+  return stationView({ch,st:{id:'training',type:'quiz',title:T('5 Fragen','5 questions'),how:T('Wähle die passende Antwort. Das Training verändert deine Sterne nicht.','Choose the best answer. Practice does not change your stars.'),items,maxOpts:lvl===1?3:4},index:0,training:true});
+}
+
 const legalHref = name => name + (LANG === 'en' ? '-en' : '') + '.html';
 
 /* ---------------- Kapitel ---------------- */
@@ -148,9 +174,10 @@ function openMerk(ch, focusIndex) {
 }
 
 /* ---------------- Station ---------------- */
-function stationView({ ch, st: base, index }) {
+function stationView({ ch, st: base, index, training = false }) {
   const lvl = Store.level();
   const st = resolveStation(base, lvl);
+  if (!training) Store.setRecent(st.id,lvl);
   const state = { errors: 0, hints: 0, skips: 0, skipping: false, hint: null, hintShown: false, roundErrors: 0, finished: false, timers: [], started: Date.now() };
   // Nach mehreren Fehlversuchen in einer Aufgabe darf man sie überspringen – die App zeigt dann die Lösung
   const SKIP_AFTER = lvl === 1 ? 3 : 4;
@@ -166,10 +193,11 @@ function stationView({ ch, st: base, index }) {
   let fbAction = null;
   fbBtn.addEventListener('click', () => { const a = fbAction; hideFb(); if (a) a(); });
   fbSkip.addEventListener('click', () => { hideFb(); skipRound(); });
-  function hideFb() { fb.classList.remove('show', 'ok', 'bad', 'skip'); fbAction = null; fbSkip.hidden = true; }
+  function hideFb() { stage.removeAttribute('inert'); fb.classList.remove('show', 'ok', 'bad', 'skip'); fbAction = null; fbSkip.hidden = true; }
   function showFb(kind, title, text, label, action, offerSkip) {
     fb.classList.remove('ok', 'bad', 'skip');
     fb.classList.add(kind, 'show');
+    stage.setAttribute('inert','');
     fbSkip.hidden = !offerSkip;
     fbIcon.replaceChildren(svg(kind === 'ok' ? ICONS.check : kind === 'skip' ? ICONS.arrow : ICONS.cross));
     fbTitle.textContent = title;
@@ -200,7 +228,7 @@ function stationView({ ch, st: base, index }) {
     level: lvl,
     setHint(text) { state.hint = text || null; state.hintShown = false; state.roundErrors = 0; },
     ok(text, next) {
-      if (state.finished) return;
+      if (state.finished || fb.classList.contains('show')) return;
       state.roundErrors = 0; // gelöst: Überspringen erst wieder nach neuen Fehlversuchen
       if (state.skipping) {
         state.skipping = false;
@@ -212,7 +240,7 @@ function stationView({ ch, st: base, index }) {
       showFb('ok', praise(), text, t('next'), next);
     },
     bad(text) {
-      if (state.finished) return;
+      if (state.finished || fb.classList.contains('show')) return;
       if (state.skipping) { state.skipping = false; return; } // darf nicht vorkommen (Lösungen sind geprüft)
       state.errors++;
       state.roundErrors++;
@@ -238,9 +266,9 @@ function stationView({ ch, st: base, index }) {
       const pen = state.errors + state.hints;
       // Übersprungene Aufgabe: Station zählt als geschafft, aber nur mit einem Stern
       const stars = state.skips ? 1 : pen === 0 ? 3 : pen <= 2 ? 2 : 1;
-      const record = Store.setStars(st.id, stars, lvl);
+      const record = !training && Store.setStars(st.id, stars, lvl);
       // In der Auswertung zählt Überspringen wie eine genutzte Hilfe
-      Store.record(st.id, state.errors, state.hints + state.skips, (Date.now() - state.started) / 1000);
+      if (!training) Store.record(st.id, state.errors, state.hints + state.skips, (Date.now() - state.started) / 1000, lvl);
       Sound.win();
       showResult(stars, record);
     }
@@ -259,7 +287,7 @@ function stationView({ ch, st: base, index }) {
         h('button', { class: 'btn', onclick: () => render() }, t('again')),
         nextSt
           ? h('button', { class: 'btn pri', id: 'res-next', onclick: () => go('#/s/' + nextSt.id) }, t('nextStation'), svg(ICONS.arrow))
-          : h('button', { class: 'btn pri', id: 'res-next', onclick: () => go('#/k/' + ch.id) }, t('chapterOverview'), svg(ICONS.arrow)))));
+          : h('button', { class: 'btn pri', id: 'res-next', onclick: () => go(training ? '#' : '#/k/' + ch.id) }, training ? t('overview') : t('chapterOverview'), svg(ICONS.arrow)))));
     steps.querySelectorAll('i').forEach(i => { i.className = 'done'; });
   }
 
@@ -284,10 +312,10 @@ function stationView({ ch, st: base, index }) {
 
   const view = h('main', { class: 'view', style: { '--c': ch.color } },
     h('div', { class: 'st-top' },
-      h('button', { class: 'icon-btn', 'aria-label': t('backToChapter'), title: t('backToChapter'), onclick: () => go('#/k/' + ch.id) }, svg(ICONS.back)),
+      h('button', { class: 'icon-btn', 'aria-label': t('backToChapter'), title: t('backToChapter'), onclick: () => go(training ? '#' : '#/k/' + ch.id) }, svg(ICONS.back)),
       h('div', { class: 'st-title' }, h('small', null, L(ch.title), ' · ', LEVEL_DOTS(lvl)), h('b', { id: 'st-h' }, L(st.title))),
       Speech.ok() ? h('button', { class: 'icon-btn', 'aria-label': t('readAloud'), title: t('readAloud'), onclick: () => {
-        const parts = [...stage.querySelectorAll('.task, .sort-card, .rule:not(.ok)')].map(e => e.textContent);
+        const parts = [...stage.querySelectorAll('.task, .sort-card, .rule:not(.ok), .opt, .flow-card, .gate-card')].map(e => e.textContent);
         Speech.speak(parts.join('. '));
       } }, svg(ICONS.speaker)) : null,
       h('button', { class: 'btn help-btn', onclick: openHelp, 'aria-label': t('help') }, svg(ICONS.help), h('span', { class: 'help-lbl' }, t('help')))),
@@ -366,8 +394,6 @@ function openAbout() {
 }
 
 /* ---------------- Start ---------------- */
-setLang(LANG);
-applyTheme();
 (async () => {
   // App: Ist der Web-Speicher leer, aber eine native Sicherung da (das Betriebssystem hat geräumt), diese zurückholen
   try {
@@ -376,6 +402,8 @@ applyTheme();
       if (backup) { localStorage.setItem(Store.KEY, backup); location.reload(); return; }
     }
   } catch (e) { /* ohne Sicherung weiter */ }
+  setLang(LANG);
+  applyTheme();
   render();
 })();
 

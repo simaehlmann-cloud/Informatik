@@ -21,23 +21,23 @@ DEVICES = {
 
 TEXT = {
     "de": {
-        "home":    ("Informatik lernen –\nBit für Bit", "108 Lerneinheiten in 9 Themen.\nAuch ohne Computerraum."),
+        "home":    ("Informatik lernen –\nBit für Bit", "144 Lerneinheiten in 12 Themen.\nAuch ohne Computerraum."),
         "pc":      ("Einen PC bauen,\nder wirklich startet", "Bauteile einsetzen, einschalten –\nund Fehler selbst finden."),
         "sort":    ("Sortieren, tippen,\nverstehen", "Jedes Gerät wird per Info-Karte erklärt."),
         "pw":      ("Sichere Passwörter\nRegel für Regel", "Wie ein Spiel – mit jeder Regel\nwird es kniffliger."),
         "caesar":  ("Geheimschriften\nknacken", "Caesar-Scheibe, Häufigkeiten\nund Vigenère."),
         "maze":    ("Programmieren\nmit Blöcken", "Den Roboter Schritt für Schritt\ndurchs Labyrinth steuern."),
-        "levels":  ("Drei Stufen –\nfür alle machbar", "36 Stationen × 3 Stufen,\nbeliebig oft wiederholbar."),
+        "levels":  ("Drei Stufen –\nfür alle machbar", "48 Stationen × 3 Stufen,\nbeliebig oft wiederholbar."),
         "teacher": ("Fortschritt per\nQR-Code einsammeln", "Klassenübersicht für Lehrkräfte –\nohne Internet, ohne Konten."),
     },
     "en": {
-        "home":    ("Computer science,\nbit by bit", "108 learning units in 9 topics.\nNo computer room needed."),
+        "home":    ("Computer science,\nbit by bit", "144 learning units in 12 topics.\nNo computer room needed."),
         "pc":      ("Build a PC\nthat really starts", "Fit the parts, switch it on –\nand find faults yourself."),
         "sort":    ("Sort, tap,\nunderstand", "Every device explained\non an info card."),
         "pw":      ("Secure passwords,\nrule by rule", "Like a game – every rule\nmakes it trickier."),
         "caesar":  ("Crack\nsecret codes", "Caesar wheel, letter frequencies\nand Vigenère."),
         "maze":    ("Coding\nwith blocks", "Steer the robot through the maze\nstep by step."),
-        "levels":  ("Three levels\nfor everyone", "36 stations × 3 levels,\nrepeat as often as you like."),
+        "levels":  ("Three levels\nfor everyone", "48 stations × 3 levels,\nrepeat as often as you like."),
         "teacher": ("Collect progress\nby QR code", "Class overview for teachers –\nno internet, no accounts."),
     },
 }
@@ -289,7 +289,7 @@ def scroll(page, to, ms):
 def script(page, lang):
     """Ablauf der Vorschau (~27 s): Startbildschirm mit allen Themen, dann zwei Stationen aus „Computer & Hardware“."""
     hold(page, 900)                                            # Startbildschirm
-    scroll(page, "end", 3100); hold(page, 300)                 # alle neun Themen
+    scroll(page, "end", 3100); hold(page, 300)                 # alle Themen
     scroll(page, 0, 900); hold(page, 150)
     tap(page, ".ch-card >> nth=0", 900)                       # Computer & Hardware
     tap(page, ".st-row >> nth=0", 900)                         # Station 1: Eingabe oder Ausgabe?

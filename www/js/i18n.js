@@ -148,7 +148,7 @@ const I18N = {
     /* Passwörter */
     pwWarn: 'Gib hier nie ein echtes Passwort ein! Die Eingabe wird nicht gespeichert.', pwInput: 'Passwort ausprobieren', pwPlaceholder: 'Passwort ausprobieren …',
     ruleN: 'Regel {n}', chars: '{n} Zeichen', rulesOk: '{n} von {m} Regeln erfüllt',
-    crackAssume: 'Annahme: Ein schneller Rechner probiert 10 Milliarden Passwörter pro Sekunde.', charsets: 'Zeichenarten', length: 'Länge',
+    crackAssume: 'Vereinfachtes Modell: zufällige Zeichen, 10 Milliarden Versuche pro Sekunde, keine Sperre. Gezeigt wird die maximale Suchdauer.', charsets: 'Zeichenarten', length: 'Länge',
     possibilities: 'Möglichkeiten', crackTime: 'Knack-Zeit (höchstens)',
     crackSets: 'Prüfe die Zeichenarten – schalte genau die ein, die in der Aufgabe stehen.', crackShort: 'Noch zu schnell geknackt. Mach das Passwort länger.', crackLong: 'Sicher genug – aber es geht noch kürzer.',
     durInstant: 'sofort', durForever: 'länger als das Universum alt ist',
@@ -340,7 +340,7 @@ const I18N = {
     colName: 'Name', colAge: 'Age', colSport: 'Sport', colMinutes: 'Minutes', rowsVisible: '{n} of {m} rows visible', personWrong: '{n} is not the person we are looking for. Use filters and sorting.',
     pwWarn: 'Never type a real password here! What you type is not saved.', pwInput: 'Try a password', pwPlaceholder: 'Try a password …',
     ruleN: 'Rule {n}', chars: '{n} characters', rulesOk: '{n} of {m} rules met',
-    crackAssume: 'Assumption: a fast computer tries 10 billion passwords per second.', charsets: 'Kinds of characters', length: 'Length',
+    crackAssume: 'Simplified model: random characters, 10 billion guesses per second, no lockout. Shows the maximum search time.', charsets: 'Kinds of characters', length: 'Length',
     possibilities: 'Possibilities', crackTime: 'Time to crack (at most)',
     crackSets: 'Check the kinds of characters – switch on exactly the ones in the task.', crackShort: 'Still cracked too quickly. Make the password longer.', crackLong: 'Safe enough – but it can be shorter.',
     durInstant: 'instantly', durForever: 'longer than the age of the universe',

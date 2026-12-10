@@ -3,7 +3,7 @@
 
 const APP = {
   name: 'Bit für Bit',
-  version: '1.0.1',
+  version: '2.0.0',
   mail: 'smaehlmann.appdev@gmail.com'
 };
 
@@ -15,7 +15,7 @@ const Store = (() => {
   const IDLE_MS = 15 * 60 * 1000;      // nach 15 Minuten ohne Nutzung abmelden (geteilte Geräte)
   const defaults = () => ({ lang: null, theme: 'auto', big: false, sound: true, mode: null, nameMode: 'self', guest: false, admin: null, adminFails: 0, adminLock: 0, profiles: [], classes: [], legacyStars: null, legacyStats: null, solo: freshSolo() });
   // „Einfach loslegen“: ein Fortschritt für das ganze Gerät, ohne Anmeldung
-  const freshSolo = () => ({ id: '__solo', name: '', solo: true, level: 0, stars: {}, stats: {}, cls: null });
+  const freshSolo = () => ({ id: '__solo', name: '', solo: true, level: 0, stars: {}, stats: {}, levelStats: {}, recent: {}, cls: null });
   const GUEST = '__guest';
   let guest = null; // Gast: nur in der Sitzung (übersteht Neuladen, nicht das Schließen), nie dauerhaft gespeichert
   let data = defaults();
@@ -34,20 +34,21 @@ const Store = (() => {
     }
     return out;
   }
-  function cleanStats(o) {
+  function cleanStats(o, byLevel = false) {
     const out = {};
-    if (isObj(o)) for (const [k, v] of Object.entries(o)) if (/^[\w-]+$/.test(k) && isObj(v)) {
+    if (isObj(o)) for (const [k, v] of Object.entries(o)) if ((byLevel ? /^[\w-]+@[123]$/ : /^[\w-]+$/).test(k) && isObj(v)) {
       out[k] = { n: int(v.n, 0, 1e6), e: int(v.e, 0, 1e7), h: int(v.h, 0, 1e6), t: int(v.t, 0, 1e9), at: int(v.at, 0, 1e13) };
     }
     return out;
   }
+  function cleanRecent(o) { const r = {}; if (isObj(o)) for (const n of [1,2,3]) if (typeof o[n] === 'string' && /^[\w-]+$/.test(o[n])) r[n]=o[n].slice(0,80); return r; }
   function cleanClassRef(c) {
     return isObj(c) && typeof c.id === 'string' && typeof c.key === 'string' ? { id: str(c.id, 40), name: str(c.name, 60), key: str(c.key, 60), exp: int(c.exp, 0, 1e13) } : null;
   }
   function cleanProfile(p) {
     if (!isObj(p) || typeof p.id !== 'string' || typeof p.name !== 'string') return null;
     return { id: str(p.id, 40), name: str(p.name, 40), cred: cleanCred(p.cred), mustChange: p.mustChange === true, fails: int(p.fails, 0, 1000), lockUntil: int(p.lockUntil, 0, 1e13),
-      level: [1, 2, 3].includes(p.level) ? p.level : 0, stars: cleanStars(p.stars), stats: cleanStats(p.stats), created: int(p.created, 0, 1e13), lastActive: int(p.lastActive, 0, 1e13), cls: cleanClassRef(p.cls) };
+      level: [1, 2, 3].includes(p.level) ? p.level : 0, stars: cleanStars(p.stars), stats: cleanStats(p.stats), levelStats: cleanStats(p.levelStats,true), recent: cleanRecent(p.recent), created: int(p.created, 0, 1e13), lastActive: int(p.lastActive, 0, 1e13), cls: cleanClassRef(p.cls) };
   }
   function cleanResult(r) {
     return isObj(r) && typeof r.name === 'string' ? { pid: str(r.pid, 12), name: str(r.name, 40), at: int(r.at, 0, 1e13), last: int(r.last, 0, 1e13), stars: cleanStars(r.stars), stats: cleanStats(r.stats) } : null;
@@ -68,7 +69,7 @@ const Store = (() => {
       data.big = p.big === true; data.sound = p.sound !== false;
       if (p.mode === 'home' || p.mode === 'school' || p.mode === 'free') data.mode = p.mode;
       data.guest = p.guest === true;
-      if (isObj(p.solo)) data.solo = Object.assign(freshSolo(), { level: [1, 2, 3].includes(p.solo.level) ? p.solo.level : 0, stars: cleanStars(p.solo.stars), stats: cleanStats(p.solo.stats) });
+      if (isObj(p.solo)) data.solo = Object.assign(freshSolo(), { level: [1, 2, 3].includes(p.solo.level) ? p.solo.level : 0, stars: cleanStars(p.solo.stars), stats: cleanStats(p.solo.stats), levelStats: cleanStats(p.solo.levelStats,true), recent: cleanRecent(p.solo.recent) });
       if (p.nameMode === 'self' || p.nameMode === 'list') data.nameMode = p.nameMode;
       data.admin = cleanCred(p.admin);
       data.adminFails = int(p.adminFails, 0, 1000); data.adminLock = int(p.adminLock, 0, 1e13);
@@ -94,7 +95,7 @@ const Store = (() => {
     if (isObj(s) && Date.now() - s.seen < IDLE_MS && data.profiles.some(p => p.id === s.id)) currentId = s.id;
     // Gast übersteht ein Neuladen, aber nicht das Schließen der App
     else if (isObj(s) && Date.now() - s.seen < IDLE_MS && s.id === GUEST && data.guest && data.mode !== 'free' && isObj(s.g)) {
-      guest = Object.assign(freshSolo(), { id: GUEST, name: str(s.g.name, 40), solo: false, guest: true, level: [1, 2, 3].includes(s.g.level) ? s.g.level : 0, stars: cleanStars(s.g.stars), stats: cleanStats(s.g.stats) });
+      guest = Object.assign(freshSolo(), { id: GUEST, name: str(s.g.name, 40), solo: false, guest: true, level: [1, 2, 3].includes(s.g.level) ? s.g.level : 0, stars: cleanStars(s.g.stars), stats: cleanStats(s.g.stats), levelStats: cleanStats(s.g.levelStats,true), recent: cleanRecent(s.g.recent) });
       currentId = GUEST;
     }
   } catch (e) { /* ohne Sitzung */ }
@@ -177,14 +178,15 @@ const Store = (() => {
       return false;
     },
     /** Versuch festhalten: Fehler, Tipps, Sekunden */
-    record(id, errors, hints, sec) {
+    setRecent(id,lvl) { const p=cur(); if(p) { (p.recent ||= {})[lvl]=id; save(); } },
+    record(id, errors, hints, sec, lvl = this.level()) {
       const p = cur(); if (!p) return;
-      const s = p.stats[id] || (p.stats[id] = { n: 0, e: 0, h: 0, t: 0, at: 0 });
-      s.n++; s.e += errors; s.h += hints; s.t += Math.max(0, Math.round(sec)); s.at = Date.now();
+      const add = (o,k) => {const s=o[k] || (o[k]={n:0,e:0,h:0,t:0,at:0}); s.n++; s.e+=errors; s.h+=hints; s.t+=Math.max(0,Math.round(sec)); s.at=Date.now();};
+      add(p.stats,id); add(p.levelStats ||= {},id+'@'+lvl);
       p.lastActive = Date.now();
       save();
     },
-    resetProgress() { const p = cur(); if (p) { p.stars = {}; p.stats = {}; save(); } },
+    resetProgress() { const p = cur(); if (p) { p.stars = {}; p.stats = {}; p.levelStats = {}; p.recent = {}; save(); } },
     /* Klassen (Lehrkraft) */
     classes: () => data.classes,
     klass: id => data.classes.find(c => c.id === id) || null,

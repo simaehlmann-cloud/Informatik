@@ -80,7 +80,7 @@ function fmtDuration(sec) {
   if (sec < 1e9 * Y) return u(sec / Y / 1e6, t('mioYear'), t('mioYears'));
   return t('durForever');
 }
-function minLength(n, sec) { let l = 1; while (Math.pow(n, l) / GUESSES_PER_SECOND <= sec) l++; return l; }
+function minLength(n, sec) { if (n <= 1) return Infinity; let l = 1; while (Math.pow(n, l) / GUESSES_PER_SECOND <= sec) l++; return l; }
 
 GAMES.pwcrack = function (host, st, api) {
   let i = 0;

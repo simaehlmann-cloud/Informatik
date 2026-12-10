@@ -13,8 +13,8 @@ OUT = os.path.join(ROOT, "www")
 APP = "Bit für Bit"
 import json as _json, os as _os
 _V = ".".join(_json.load(open(_os.path.join(_os.path.dirname(__file__), "..", "package.json")))["version"].split(".")[:2])
-STAND_DE = f"Stand: November 2026 (Version {_V})"
-STAND_EN = f"Last updated: November 2026 (version {_V})"
+STAND_DE = f"Stand: Dezember 2026 (Version {_V})"
+STAND_EN = f"Last updated: December 2026 (version {_V})"
 MAIL = "smaehlmann.appdev@gmail.com"
 
 ADDR = """<address>
@@ -84,7 +84,7 @@ PAGES = {
   <p>Ausschließlich im lokalen Speicher der App auf dem jeweiligen Gerät liegen:</p>
   <ul>
     <li><b>Profile:</b> ein Vor- oder Spitzname bzw. ein Kürzel, das Passwort nur als Hashwert (PBKDF2 mit Salt – das Passwort selbst wird nirgends gespeichert), die gewählte Stufe und gegebenenfalls die beigetretene Klasse</li>
-    <li><b>Lernfortschritt je Profil:</b> Sterne je Station und Stufe, Anzahl der Versuche, Fehler, genutzte Tipps, Übungszeit und Datum der letzten Nutzung</li>
+    <li><b>Lernfortschritt je Profil:</b> Sterne je Station und Stufe, zuletzt geöffnete Station, Anzahl der Versuche, Fehler, genutzte Tipps, Übungszeit und Datum der letzten Nutzung</li>
     <li><b>Eltern-/Lehrkraftbereich:</b> das Passwort dieses Bereichs nur als Hashwert; auf dem Gerät der Lehrkraft außerdem die angelegten Klassen, die Klassenliste (Kürzel) und die eingesammelten Ergebnisse</li>
     <li>Einstellungen zur Nutzung (ohne Profile/Zuhause/Schule, Gastzugang), Sprache, Darstellung, Schriftgröße und Tönen</li>
   </ul>
@@ -134,7 +134,7 @@ PAGES = {
   <p>Only the following is stored, in the app’s local storage on the device concerned:</p>
   <ul>
     <li><b>Profiles:</b> a first name, nickname or code, the password only as a hash (PBKDF2 with salt – the password itself is not stored anywhere), the chosen level and, if applicable, the class joined</li>
-    <li><b>Learning progress per profile:</b> stars per station and level, number of attempts, mistakes, tips used, practice time and date of last use</li>
+    <li><b>Learning progress per profile:</b> stars per station and level, last opened station, number of attempts, mistakes, tips used, practice time and date of last use</li>
     <li><b>Parent/teacher area:</b> the password of this area only as a hash; on the teacher’s device also the classes created, the class list (codes) and the collected results</li>
     <li>settings for use (without profiles/home/school, guest access), language, appearance, text size and sounds</li>
   </ul>
@@ -263,7 +263,7 @@ LINKS = {
 SUPPORT_DE = f"""
   <h1>{APP} – Informatik</h1>
   <p class="stand">Hilfe und Kontakt · {STAND_DE}</p>
-  <p>{APP} ist eine Lern-App für Informatik in den Jahrgängen 9 und 10: 108 Lerneinheiten – 36 kurze Stationen in neun Themen (Computer &amp; Hardware, Tabellenkalkulation, sichere Passwörter, Blockprogrammierung, Verschlüsselung, Mikrocontroller, Daten codieren, Internet, Daten &amp; Recht), jeweils in drei Stufen. Sie funktioniert ohne Internet, ohne Werbung und ohne Konten beim Anbieter.</p>
+  <p>{APP} ist eine Lern-App für Informatik in den Jahrgängen 9 und 10: 144 Lerneinheiten – 48 kurze Stationen in zwölf Themen (Computer &amp; Hardware, Tabellenkalkulation, sichere Passwörter, Blockprogrammierung, Verschlüsselung, Mikrocontroller, Daten codieren, Internet, Daten &amp; Recht, Algorithmen, digitale Logik, KI-Grundlagen), jeweils in drei Stufen. Sie funktioniert ohne Internet, ohne Werbung und ohne Konten beim Anbieter.</p>
 
   <h2>Kontakt</h2>
   <p>Fragen, Fehler oder Ideen? Schreiben Sie an <a href="mailto:{MAIL}?subject={APP}">{MAIL}</a>. In der App geht das auch über Einstellungen → „Feedback senden“.</p>
@@ -301,7 +301,7 @@ SUPPORT_DE = f"""
 SUPPORT_EN = f"""
   <h1>{APP} – Computer Science</h1>
   <p class="stand">Help and contact · {STAND_EN}</p>
-  <p>{APP} is a learning app for computer science in years 9 and 10: 108 learning units – 36 short stations in nine topics (computers &amp; hardware, spreadsheets, secure passwords, block coding, encryption, microcontrollers, encoding data, the internet, data &amp; law), each on three levels. It works without internet, without ads and without accounts with the provider.</p>
+  <p>{APP} is a learning app for computer science in years 9 and 10: 144 learning units – 48 short stations in twelve topics (computers &amp; hardware, spreadsheets, secure passwords, block coding, encryption, microcontrollers, encoding data, the internet, data &amp; law, algorithms, digital logic, AI basics), each on three levels. It works without internet, without ads and without accounts with the provider.</p>
 
   <h2>Contact</h2>
   <p>Questions, bugs or ideas? Write to <a href="mailto:{MAIL}?subject={APP}">{MAIL}</a>. In the app you can also use Settings → “Send feedback”.</p>

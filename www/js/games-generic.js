@@ -48,15 +48,17 @@ GAMES.quiz = function (host, st, api) {
     const order = shuffle(keep);
     const optBox = h('div', { class: 'opts' + (it.opts.some(o => o.icon || o.dev) ? ' two' : '') });
     let solved = false;
+    let correctButton;
     order.forEach((k, pos) => {
       const o = it.opts[k];
       const label = o.icon || o.dev ? (o.t ? L(o.t) : L(DEVICES[o.dev].n)) : L(o);
-      const b = h('button', { class: 'opt', 'data-correct': k === it.a ? '1' : null, onclick: () => {
+      const b = h('button', { class: 'opt', 'data-correct': TEST_ENABLED && k === it.a ? '1' : null, onclick: () => {
         if (solved || b.disabled) return;
         if (k === it.a) {
           solved = true;
           b.classList.add('right');
           optBox.querySelectorAll('.opt').forEach(x => { x.disabled = true; });
+          if (it.gate) { const g = it.gate; const v = Number(g.op==='AND' ? g.a&&g.b : g.op==='OR' ? g.a||g.b : g.op==='NOT' ? !g.a : g.a!==g.b); const output=host.querySelector('.gate-output strong'); if(output) {output.textContent=String(v);output.classList.toggle('on',!!v);} }
           api.ok(L(it.why), () => { i++; show(); });
         } else {
           b.classList.add('wrong');
@@ -68,6 +70,7 @@ GAMES.quiz = function (host, st, api) {
       o.icon ? h('span', { class: 'opt-ic' }, svg(CHART_ICONS[o.icon])) : null,
       o.dev ? h('span', { class: 'dev-ic' }, svg(DEVICES[o.dev].svg)) : null,
       h('span', null, label));
+      if (k === it.a) correctButton = b;
       optBox.append(b);
     });
     fill(host, 
@@ -75,8 +78,10 @@ GAMES.quiz = function (host, st, api) {
       it.dev ? h('div', { class: 'sort-card', style: { cursor: 'default', touchAction: 'auto' } }, h('span', { class: 'dev' }, svg(DEVICES[it.dev].svg)), L(DEVICES[it.dev].n)) : null,
       it.code ? renderBlocks(it.code) : null,
       it.pre ? h('div', { class: 'cipherbox' }, L(it.pre)) : null,
+      it.flow ? flowCard(it.flow) : null,
+      it.gate ? gateCard(it.gate) : null,
       optBox);
-    api.solver(() => { optBox.querySelector('[data-correct="1"]').click(); return true; });
+    api.solver(() => { correctButton.click(); return true; });
   }
   show();
 };
@@ -249,7 +254,7 @@ GAMES.order = function (host, st, api) {
     api.setHint(task.hint);
     const n = task.blocks.length;
     const poolIdx = shuffleNotSame(task.blocks.map((b, k) => k));
-    let prog = [];
+    let prog = [], solved = false;
     const pool = h('div', { class: 'pool' }), progEl = h('div', { class: 'prog' });
     const check = h('button', { class: 'btn pri', disabled: true, onclick: doCheck }, t('check'));
     function blk(k, onTap) {
@@ -263,8 +268,10 @@ GAMES.order = function (host, st, api) {
       check.disabled = prog.length !== n;
     }
     function doCheck() {
+      if (solved) return;
       const firstWrong = prog.findIndex((k, pos) => k !== pos);
       if (firstWrong < 0) {
+        solved = true; check.disabled = true;
         progEl.querySelectorAll('.blk').forEach(b => b.classList.add('good'));
         api.ok(L(task.why), () => { ti++; show(); });
       } else {
@@ -310,3 +317,18 @@ GAMES.bug = function (host, st, api) {
   }
   show();
 };
+
+/* Eigene Flussdiagramme: Text und Form vermitteln die Bedeutung gemeinsam. */
+function flowCard(kind) {
+  const tr = (de,en)=>L(T(de,en));
+  if (kind === 'symbol') return h('div',{class:'flow-card'},h('div',{class:'flow-node flow-end'},tr('Start / Ende','Start / end')),h('span',{'aria-hidden':'true'},'↓'),h('div',{class:'flow-node'},tr('Anweisung','Instruction')),h('span',{'aria-hidden':'true'},'↓'),h('div',{class:'flow-diamond'},tr('Frage?','Question?')));
+  const battery = kind === 'battery';
+  return h('div',{class:'flow-card'},h('div',{class:'flow-node flow-end'},'Start'),h('span',{'aria-hidden':'true'},'↓'),h('div',{class:'flow-diamond'},battery?tr('Akku leer?','Battery empty?'):tr('Karte gültig?','Card valid?')),h('div',{class:'flow-branches'},
+    h('div',null,h('b',null,tr('Ja ↓','Yes ↓')),h('div',{class:'flow-node'},battery?tr('Laden','Charge'):tr('Einlass','Entry'))),
+    h('div',null,h('b',null,tr('Nein ↓','No ↓')),h('div',{class:'flow-node'},battery?tr('Weiterarbeiten','Keep working'):tr('Fehlermeldung','Error message')))),h('span',{'aria-hidden':'true'},'↓'),h('div',{class:'flow-node flow-end'},tr('Ende','End')));
+}
+function gateCard(g) {
+  const label = {AND:T('UND','AND'),OR:T('ODER','OR'),NOT:T('NICHT','NOT'),XOR:T('XOR','XOR')}[g.op];
+  const wire = (name,v)=>h('div',{class:'gate-input'},h('small',null,name),h('strong',{class:v?'on':''},String(v)));
+  return h('div',{class:'gate-card'},h('div',{class:'gate-inputs'},wire('A',g.a),g.op==='NOT'?null:wire('B',g.b)),h('span',{'aria-hidden':'true'},'→'),h('div',{class:'gate-chip'},L(label)),h('span',{'aria-hidden':'true'},'→'),h('div',{class:'gate-output'},svg(ICONS.bulb),h('strong',null,'?')));
+}

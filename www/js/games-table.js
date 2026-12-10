@@ -141,7 +141,7 @@ function evalFormula(src, rows) {
   const s = String(src).trim().replace(/^=/, '');
   let p = 0;
   const peek = () => s[p], skip = () => { while (s[p] === ' ') p++; };
-  const cell = a => { const c = 'ABCDEFGH'.indexOf(a[0]), r = Number(a.slice(1)) - 1; const x = rows[r] && rows[r][c]; return x ? x.v : 0; };
+  const cell = a => { const c = 'ABCDEFGH'.indexOf(a[0]), r = Number(a.slice(1)) - 1; const x = rows[r] && rows[r][c]; return x && x.v != null && x.v !== "" ? (typeof x.v === "number" ? x.v : L(x.v)) : null; };
   const range = (a, b) => {
     const c1 = 'ABCDEFGH'.indexOf(a[0]), c2 = 'ABCDEFGH'.indexOf(b[0]), r1 = Number(a.slice(1)), r2 = Number(b.slice(1)), out = [];
     for (let r = Math.min(r1, r2); r <= Math.max(r1, r2); r++) for (let c = Math.min(c1, c2); c <= Math.max(c1, c2); c++) out.push(cell('ABCDEFGH'[c] + r));
@@ -160,15 +160,15 @@ function evalFormula(src, rows) {
     skip();
     let m;
     const rest = s.slice(p);
-    if (peek() === '(') { p++; const v = compare(); skip(); p++; return v; }
-    if (peek() === '"') { const e = s.indexOf('"', p + 1); const v = s.slice(p + 1, e); p = e + 1; return v; }
+    if (peek() === '(') { p++; const v = compare(); skip(); if (peek() !== ')') throw new Error('Missing )'); p++; return v; }
+    if (peek() === '"') { const e = s.indexOf('"', p + 1); if (e < 0) throw new Error('Missing quote'); const v = s.slice(p + 1, e); p = e + 1; return v; }
     if (peek() === '-') { p++; return -primary(); }
     if ((m = rest.match(/^(\d+(?:\.\d+)?)/))) { p += m[1].length; return Number(m[1]); } // Dezimalpunkt; Komma ist Trenner
     if ((m = rest.match(/^([A-Z]+)\(/)) && FN[m[1]]) {
       p += m[0].length;
       const args = [];
       skip();
-      while (peek() !== ')') { args.push(compare()); skip(); if (peek() === ';' || peek() === ',') p++; skip(); }
+      while (peek() !== ')') { args.push(compare()); skip(); if (peek() === ';' || peek() === ',') { p++; skip(); if (peek() === ')') throw new Error('Missing argument'); } else if (peek() !== ')') throw new Error('Missing separator'); }
       p++;
       return FN[m[1]](args);
     }
@@ -192,7 +192,8 @@ function evalFormula(src, rows) {
     const b = sum();
     return { '>': a > b, '<': a < b, '>=': a >= b, '<=': a <= b, '=': a === b, '<>': a !== b }[m[1]];
   }
-  const v = compare();
+  const v = compare(); skip();
+  if (p !== s.length) throw new Error("Unexpected formula text");
   return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v;
 }
 
@@ -212,21 +213,21 @@ GAMES.formula = function (host, st, api) {
       // Einsteiger: Ergebnis aus drei Zahlen auswählen
       let solved = false;
       const list = shuffle(rd.choices.slice());
-      answerUi = h('div', { class: 'opts two' }, list.map((v, k) => h('button', { class: 'opt', 'data-correct': near(v, result) ? '1' : null, onclick: e => {
+      answerUi = h('div', { class: 'opts two' }, list.map((v, k) => h('button', { class: 'opt', 'data-correct': TEST_ENABLED && near(v, result) ? '1' : null, onclick: e => {
         if (solved) return;
         if (near(v, result)) { solved = true; e.currentTarget.classList.add('right'); api.ok(L(rd.why), () => { i++; show(); }); }
         else { e.currentTarget.classList.add('wrong'); api.bad(L(rd.wrong) || t('tryAgain')); }
       } }, h('span', { class: 'key' }, String.fromCharCode(65 + k)), h('span', null, fmtNum(v)))));
-      solve = () => answerUi.querySelector('[data-correct="1"]').click();
+      solve = () => answerUi.children[list.findIndex(v=>near(v,result))].click();
     } else if (rd.opts) {
       let solved = false;
       const a = rd.opts.findIndex(o => L(o) === result);
-      answerUi = h('div', { class: 'opts two' }, rd.opts.map((o, k) => h('button', { class: 'opt', 'data-correct': k === a ? '1' : null, onclick: e => {
+      answerUi = h('div', { class: 'opts two' }, rd.opts.map((o, k) => h('button', { class: 'opt', 'data-correct': TEST_ENABLED && k === a ? '1' : null, onclick: e => {
         if (solved) return;
         if (k === a) { solved = true; e.currentTarget.classList.add('right'); api.ok(L(rd.why), () => { i++; show(); }); }
         else { e.currentTarget.classList.add('wrong'); api.bad(L(rd.wrong) || t('tryAgain')); }
       } }, h('span', { class: 'key' }, String.fromCharCode(65 + k)), h('span', null, L(o)))));
-      solve = () => answerUi.querySelector('[data-correct="1"]').click();
+      solve = () => answerUi.children[a].click();
     } else {
       const input = h('input', { class: 'field', inputmode: 'decimal', autocomplete: 'off', 'aria-label': t('yourAnswer'), placeholder: t('result'), onkeydown: e => { if (e.key === 'Enter') go(); } });
       const go = () => {

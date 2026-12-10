@@ -33,7 +33,7 @@ const LEVELS = {
     3: { rounds: [
       { f: '=B2*C2+B3*C3', why: T('Punkt vor Strich: 6 · 1,50 + 4 · 2 = 9 + 8 = 17', 'Multiplication first: 6 × 1.50 + 4 × 2 = 9 + 8 = 17') },
       { f: '=MAX(D2:D6)-MIN(D2:D6)', why: T('14,40 − 3,80 = 10,60 – die Spannweite der Kosten.', '14.40 − 3.80 = 10.60 – the range of the costs.') },
-      { f: T('=SUMME(D2:D6)/ANZAHL(B2:B6)', '=SUM(D2:D6)/COUNT(B2:B6)'), why: T('43,20 : 5 = 8,64 – im Schnitt kostet ein Artikel 8,64 €.', '43.20 ÷ 5 = 8.64 – on average an item costs €8.64.') },
+      { f: T('=SUMME(D2:D6)/ANZAHL(B2:B6)', '=SUM(D2:D6)/COUNT(B2:B6)'), why: T('43,20 : 5 = 8,64 – im Schnitt beträgt der Gesamtpreis pro Tabellenzeile 8,64 €.', '43.20 ÷ 5 = 8.64 – the average total per table row is €8.64.') },
       { f: T('=WENN(MITTELWERT(B2:B6)>5;"ja";"nein")', '=IF(AVERAGE(B2:B6)>5,"yes","no")'), opts: [T('ja', 'yes'), T('nein', 'no')], why: T('Der Mittelwert ist 6,8 und damit größer als 5 → „ja“.', 'The average is 6.8, which is greater than 5 → “yes”.') },
       { f: T('=WENN(D5>=10;D5-2;D5)', '=IF(D5>=10,D5-2,D5)'), why: T('D5 = 14,40 ist mindestens 10, also gibt es 2 € Rabatt: 12,40.', 'D5 = 14.40 is at least 10, so there is a €2 discount: 12.40.'), hint: T('Prüfe erst die Bedingung, dann rechne den passenden Teil.', 'Check the condition first, then work out the matching part.') }
     ] }
@@ -65,7 +65,7 @@ const LEVELS = {
     3: { add: { items: [
       { q: T('Du willst zeigen, ob mehr Lernzeit zu mehr Testpunkten führt (30 Personen).', 'You want to show whether more study time leads to more test points (30 people).'),
         opts: [{ t: T('Punktdiagramm', 'Scatter plot'), icon: 'scatter' }, { t: T('Kreisdiagramm', 'Pie chart'), icon: 'pie' }, { t: T('Liniendiagramm', 'Line chart'), icon: 'line' }], a: 0,
-        why: T('Jede Person ist ein Punkt (Lernzeit | Punkte). So erkennt man einen Zusammenhang.', 'Each person is one point (study time | points). That shows a relationship.') },
+        why: T('Jede Person ist ein Punkt (Lernzeit | Punkte). So erkennt man einen Zusammenhang, aber noch keine Ursache.', 'Each person is one point (study time | points). That shows a relationship, not necessarily a cause.') },
       { q: T('Eine Firma zeigt nur die drei Monate, in denen ihre Verkäufe stiegen. Was ist das Problem?', 'A company only shows the three months in which its sales rose. What is the problem?'),
         opts: [T('Ausgewählte Daten erzeugen einen falschen Eindruck.', 'Selected data gives a false impression.'), T('Drei Monate sind zu bunt.', 'Three months are too colourful.'), T('Es gibt kein Problem.', 'There is no problem.')], a: 0,
         why: T('Wer Daten weglässt, kann jede Aussage „beweisen“. Frage immer: Was fehlt?', 'Leaving data out can “prove” anything. Always ask: what is missing?') }
@@ -78,7 +78,7 @@ const LEVELS = {
       task: T('Baue ein Passwort. Erfülle alle 5 Regeln.', 'Build a password. Meet all 5 rules.'),
       hint: T('Sonderzeichen sind zum Beispiel ! ? # oder %.', 'Symbols are for example ! ? # or %.'),
       example: T('Sonne!Hut2026', 'Sunny!Hat2026'),
-      final: T('Super! Lang, mit Großbuchstaben, Zahl und Sonderzeichen – so sieht ein starkes Passwort aus.', 'Great! Long, with capitals, a digit and a symbol – that is what a strong password looks like.') },
+      final: T('Super! Alle Spielregeln erfüllt. Im Alltag sind lange, einzigartige, schwer erratbare Passwörter wichtig.', 'Great! All puzzle rules met. In everyday life, long, unique, hard-to-guess passwords matter.') },
     3: { add: { rules: [
       { t: T('Enthält eine Farbe (z. B. rot, blau, grün).', 'Contains a colour (e.g. red, blue, green).'), test: s => COLORS.some(c => s.toLowerCase().includes(c)) },
       { t: T('Mindestens 16 Zeichen.', 'At least 16 characters.'), test: s => [...s].length >= 16 }
@@ -307,7 +307,7 @@ const LEVELS = {
     1: { pick: { items: [0, 1, 2, 4, 5, 7] } },
     3: { add: { items: [
       { t: T('das Kennzeichen eines Autos', 'a car’s number plate'), b: 'yes', why: T('Über das Kennzeichen lässt sich der Halter ermitteln.', 'The registered keeper can be traced through the number plate.') },
-      { t: T('dein Fingerabdruck', 'your fingerprint'), b: 'yes', why: T('Biometrische Daten sind besonders geschützt.', 'Biometric data is specially protected.') },
+      { t: T('dein Fingerabdruck', 'your fingerprint'), b: 'yes', why: T('Biometrische Daten zur eindeutigen Identifizierung sind besonders geschützt.', 'Biometric data used to uniquely identify someone is specially protected.') },
       { t: T('„30 % der Klasse fahren mit dem Rad“', '“30 % of the class cycle to school”'), b: 'no', why: T('Eine zusammengefasste Statistik – keine einzelne Person erkennbar.', 'An aggregated statistic – no single person can be identified.') }
     ] } }
   },

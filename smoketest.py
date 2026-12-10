@@ -7,7 +7,7 @@
 Prüft: Einrichtung (ohne Profile/Zuhause/Schule), Gastzugang, Profile mit Passwortregeln, Anmeldung, Sperre nach Fehlversuchen,
 Zurücksetzen durch Eltern/Lehrkraft, automatische Abmeldung, jede Station in jeder Stufe und Sprache,
 Klasse beitreten, Abgabe, Einsammeln, Auswertung, Export, kaputte Daten."""
-import sys, re
+import sys, re, os
 from playwright.sync_api import sync_playwright
 
 BASE = "http://localhost:8765/index.html"
@@ -92,7 +92,7 @@ def solve_station(page, sid, tag):
     ok(False, f"{tag}/{sid}: Station endet nicht"); return False
 
 with sync_playwright() as p:
-    browser = p.chromium.launch()
+    browser = p.chromium.launch(**({"executable_path": os.environ["CHROMIUM_PATH"]} if os.environ.get("CHROMIUM_PATH") else {}))
     def ctx_page(lang="de", w=390, h=844):
         ctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=2 if SHOTS else 1, locale="de-DE" if lang == "de" else "en-GB")
         page = ctx.new_page()
@@ -109,14 +109,14 @@ with sync_playwright() as p:
         levels = [2] if QUICK else [1, 2, 3]
         new_profile(page, "Testkind", levels[0])
         stations = page.evaluate("CHAPTERS.flatMap(c => c.stations.map(s => s.id))")
-        ok(len(stations) == 36, f"36 Stationen erwartet, {len(stations)}")
+        ok(len(stations) == 48, f"48 Stationen erwartet, {len(stations)}")
         for lvl in levels:
             page.evaluate(f"Store.setLevel({lvl})")
             for sid in stations:
                 if solve_station(page, sid, f"{lang}/L{lvl}"):
                     ok(page.evaluate(f"Store.stars('{sid}', {lvl})") == 3, f"{lang}/L{lvl}/{sid}: 3 Sterne erwartet")
             page.goto(BASE); page.wait_for_selector(".hero")
-            ok("36" in page.inner_text(".hero-progress"), f"{lang}/L{lvl}: Gesamtfortschritt")
+            ok(str(len(stations)) in page.inner_text(".hero-progress"), f"{lang}/L{lvl}: Gesamtfortschritt")
         st = page.evaluate("Store.current().stats['hw-io']")
         ok(st and st["n"] == len(levels) and st["t"] >= 0, f"{lang}: Statistik wird nicht mitgeschrieben: {st}")
         garbage(page, f"{lang}: Startseite")
