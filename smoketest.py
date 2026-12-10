@@ -146,7 +146,13 @@ with sync_playwright() as p:
     page.locator(".pw-form input").nth(1).fill("anders")
     ok(page.query_selector(".pw-tips") is not None and "Sichere Passwörter" in page.inner_text(".pw-tips summary"), "Hinweis auf den Lernbaustein fehlt im Passwort-Formular")
     page.click(".pw-tips summary")
-    ok("12 Zeichen" in page.inner_text(".pw-tips"), "Lernbaustein-Tipps werden nicht angezeigt")
+    tips = page.locator(".pw-tips")
+    sections = tips.locator("section.merk")
+    ok(tips.evaluate("el => el.open") and sections.count() == 2
+       and all(sections.nth(i).is_visible() for i in range(2)),
+       "Lernbaustein-Tipps werden nicht angezeigt")
+    ok("15 Zeichen" in sections.nth(0).inner_text() and "Passwort-Manager" in sections.nth(1).inner_text(),
+       "Lernbaustein-Tipps: aktuelle Empfehlungen fehlen")
     if SHOTS: page.screenshot(path="shots/p-kidpw.png", full_page=True)
     fill_pw(page, KID_PW)
     page.wait_for_selector(".sheet-card .lv-btn"); page.click(".sheet-card .lv-btn[data-lv='1']")
