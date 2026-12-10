@@ -191,20 +191,30 @@ function stationView({ ch, st: base, index, training = false }) {
   const fbInner = h('div', { class: 'fb-in', role: 'status', 'aria-live': 'assertive' }, fbIcon, h('div', { class: 'fb-txt' }, fbTitle, fbText), h('div', { class: 'fb-btns' }, fbSkip, fbBtn));
   const fb = h('div', { class: 'fb', id: 'fb' }, fbInner);
   let fbAction = null;
+  let fbLocked = [];
   fbBtn.addEventListener('click', () => { const a = fbAction; hideFb(); if (a) a(); });
   fbSkip.addEventListener('click', () => { hideFb(); skipRound(); });
-  function hideFb() { stage.removeAttribute('inert'); fb.classList.remove('show', 'ok', 'bad', 'skip'); fbAction = null; fbSkip.hidden = true; }
+  function hideFb() {
+    fbLocked.forEach(el => el.removeAttribute('inert'));
+    fbLocked = [];
+    fb.classList.remove('show', 'ok', 'bad', 'skip'); fbAction = null; fbSkip.hidden = true;
+  }
   function showFb(kind, title, text, label, action, offerSkip) {
     fb.classList.remove('ok', 'bad', 'skip');
     fb.classList.add(kind, 'show');
-    stage.setAttribute('inert','');
+    // Nach einer gelösten Sortierkarte darf die i-Karte weiterhin gelesen werden.
+    // Die Karte selbst ist bereits gegen erneutes Ziehen geschützt (solved in GAMES.sort).
+    // Alle anderen Aufgabenbereiche bleiben bis zur Bestätigung gesperrt.
+    const info = st.type === 'sort' && kind !== 'bad' && stage.querySelector('.sort-card .info-btn');
+    fbLocked = info ? [...stage.children].filter(el => !el.contains(info)) : [stage];
+    fbLocked.forEach(el => el.setAttribute('inert', ''));
     fbSkip.hidden = !offerSkip;
     fbIcon.replaceChildren(svg(kind === 'ok' ? ICONS.check : kind === 'skip' ? ICONS.arrow : ICONS.cross));
     fbTitle.textContent = title;
     if (text && text.nodeType) fbText.replaceChildren(text); else fbText.textContent = text || '';
     fbBtn.textContent = label;
     fbAction = action;
-    setTimeout(() => { if (fb.classList.contains('show')) fbBtn.focus({ preventScroll: true }); }, 60);
+    setTimeout(() => { if (fb.classList.contains('show') && !sheetCloser) fbBtn.focus({ preventScroll: true }); }, 60);
   }
   const praise = () => { const a = t('praise').split('|'); return a[Math.floor(Math.random() * a.length)]; };
   /** Aufgabe überspringen: Die App löst sie (Lösung wird gezeigt), danach geht es mit der nächsten weiter. */

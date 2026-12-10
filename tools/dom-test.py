@@ -88,6 +88,57 @@ with sync_playwright() as p:
     result=page.evaluate('''()=>{if(leaveCurrent)leaveCurrent();root.replaceChildren(homeView());const a=document.querySelectorAll('.learn-tile').length;const n=document.querySelectorAll('.ch-card').length;const stars=JSON.stringify(Store.current().stars);root.replaceChildren(trainingView());let rounds=0;while(!document.querySelector('.result')&&rounds<10){TEST.solver();document.querySelector('#fb-btn').click();rounds++;}return {a,n,rounds,unchanged:stars===JSON.stringify(Store.current().stars),hiddenTest:typeof window.__test==='undefined',hiddenAnswers:!document.querySelector('[data-correct]')};}''')
     if result != {'a':3,'n':12,'rounds':5,'unchanged':True,'hiddenTest':True,'hiddenAnswers':True}:fails.append('Dashboard/training '+str(result))
     counts['checks']+=6
+    # Regression: real Playwright pointer clicks, not HTMLElement.click.
+    def require(condition, message):
+        counts['checks'] += 1
+        if not condition: raise AssertionError(message)
+
+    page.set_default_timeout(5000)
+    for width, height in [(390, 844), (1024, 1366)]:
+        page.set_viewport_size({'width':width, 'height':height})
+        for lang in ['de', 'en']:
+            for lvl in [1, 2, 3]:
+                tag=f'Sortier-Info/{width}/{lang}/L{lvl}'
+                try:
+                    page.evaluate("""({lang,lvl})=>{closeSheet();if(leaveCurrent)leaveCurrent();setLang(lang);Store.setLevel(lvl);root.replaceChildren(stationView(findStation('hw-io')));window.scrollTo(0,0);}""", {'lang':lang,'lvl':lvl})
+                    info=page.locator('.sort-card .info-btn')
+                    expected=page.evaluate("""()=>{const s=resolveStation(findStation('hw-io').st,Store.level());const it=s.items.find(x=>itemText(x)===document.querySelector('.sort-card').getAttribute('aria-label'));return {bucket:it.b,why:L(it.why)};}""")
+                    locked=lambda selector: page.locator(selector).first.evaluate("el=>!!el.closest('[inert]')")
+                    info.click()
+                    require(expected['why'] not in page.locator('.info-sheet p').inner_text(), 'Lösung vor Antwort sichtbar')
+                    page.keyboard.press('Escape')
+                    page.locator('.sheet-card').wait_for(state='detached')
+                    page.locator(f".bucket:not([data-b='{expected['bucket']}'])").first.click()
+                    page.locator('#fb.show.bad').wait_for()
+                    require(locked('.sort-card .info-btn') and locked('.bucket'), 'Fehler-Rückmeldung sperrt Aufgabe nicht')
+                    page.locator('#fb-btn').click()
+                    require(not locked('.bucket') and not locked('.sort-card .info-btn'), 'Wiederholen gibt Aufgabe nicht frei')
+                    target=page.locator(f".bucket[data-b='{expected['bucket']}']")
+                    if width == 390:
+                        # Reproduce the original smoke test using an actual drag.
+                        page.wait_for_timeout(300)
+                        card=page.locator('.sort-card'); card.scroll_into_view_if_needed()
+                        c=card.bounding_box(); t=target.bounding_box()
+                        page.mouse.move(c['x']+c['width']/2,c['y']+c['height']/2);page.mouse.down()
+                        page.mouse.move(c['x']+c['width']/2+8,c['y']+c['height']/2+8,steps=3)
+                        page.mouse.move(t['x']+t['width']/2,t['y']+t['height']/2+26,steps=15)
+                        require(target.evaluate("el=>el.classList.contains('over')"), 'Zielkiste beim Ziehen nicht markiert')
+                        page.mouse.up()
+                    else:
+                        target.click()
+                    page.locator('#fb.show.ok').wait_for()
+                    require(locked('.bucket') and not locked('.sort-card .info-btn'), 'Antwortsperre oder Info-Ausnahme fehlerhaft')
+                    info.click()
+                    require(expected['why'] in page.locator('.info-sheet p').inner_text(), 'Einordnung nach richtiger Antwort fehlt')
+                    page.keyboard.press('Escape')
+                    page.locator('.sheet-card').wait_for(state='detached')
+                    require(page.locator('#fb.show.ok').count()==1, 'Info schließen verliert Rückmeldung')
+                    page.locator('#fb-btn').click()
+                    require(not locked('.bucket') and not locked('.sort-card .info-btn'), 'Nächste Aufgabe bleibt gesperrt')
+                    print(tag+': OK',flush=True)
+                except Exception as e:
+                    page.mouse.up()
+                    fails.append(tag+': '+str(e))
     for e in errors: fails.append('Browser: '+e)
     for e in fails: print('✗',e)
     print(json.dumps({**counts,'failed':len(fails)},ensure_ascii=False),flush=True)
