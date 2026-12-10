@@ -26,19 +26,22 @@ concurrency:
 
 jobs:
   testflight:
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: latest-stable
+          xcode-version: '27'
       - name: Xcode-Version prüfen
-        # Apple nimmt seit 28.04.2026 nur noch Builds mit Xcode 26 / iOS-26-SDK an.
+        # Ab April 2027: iOS-27-SDK oder neuer.
         run: |
           xcodebuild -version
           MAJOR=$(xcodebuild -version | head -1 | sed -E 's/Xcode ([0-9]+).*/\1/')
-          [ "$MAJOR" -ge 26 ] || { echo "::error::Xcode 26 oder neuer nötig, gefunden: $MAJOR"; exit 1; }
+          [ "$MAJOR" -ge 27 ] || { echo "::error::Xcode 27 oder neuer nötig, gefunden: $MAJOR"; exit 1; }
+          SDK=$(xcrun --sdk iphoneos --show-sdk-version)
+          echo "iOS SDK: $SDK"
+          [ "${SDK%%.*}" -ge 27 ] || { echo "::error::iOS 27 SDK erforderlich"; exit 1; }
       - uses: actions/setup-node@v7
         with:
           node-version: 22

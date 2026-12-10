@@ -33,4 +33,5 @@ jobs:
           python -m playwright install --with-deps chromium
           (python -m http.server 8765 --directory www > /dev/null 2>&1 &)
           sleep 2
+          python tools/dom-test.py
           python smoketest.py
